@@ -11,7 +11,7 @@ public/build
 public/hot
 public/storage
 bootstrap/cache/*.php
-storage/app/**
+#storage/app/**
 storage/logs/**
 storage/framework/**
 database/*.sqlite*
