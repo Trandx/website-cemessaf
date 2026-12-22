@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Support\Media;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Média rattaché à un contenu : image de galerie, vidéo téléversée ou vidéo YouTube.
@@ -38,15 +37,16 @@ class MediaItem extends Model
     {
         return match ($this->kind) {
             'image' => Media::url($this->path, $size),
-            'video' => $this->path ? Storage::disk('public')->url($this->path) : null,
+            'video' => Media::fileUrl($this->path),
             'youtube' => 'https://www.youtube.com/watch?v='.$this->youtube_id,
             default => null,
         };
     }
 
-    public function absolutePath(): ?string
+    /** Chemin du fichier sur le disque des médias (lecture en flux via Media::disk()). */
+    public function storagePath(): ?string
     {
-        return $this->path ? Storage::disk('public')->path($this->path) : null;
+        return $this->path;
     }
 
     public function altText(): string

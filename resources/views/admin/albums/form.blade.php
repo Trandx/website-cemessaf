@@ -4,7 +4,7 @@
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div class="card card-body grid gap-5 sm:grid-cols-2">
                 <x-admin.input name="title" label="Titre" :value="$album->title" required class="sm:col-span-2" />
-                <x-admin.textarea name="description" label="Description" :value="$album->description" rows="3" maxlength="1000" class="sm:col-span-2" />
+                <x-admin.markdown name="description" label="Description" :value="$album->description" rows="5" maxlength="5000" class="sm:col-span-2" />
                 <x-admin.select name="site_id" label="Implantation" :options="$sites->pluck('name', 'id')" :value="$album->site_id" placeholder="Les deux centres" />
                 <x-admin.input name="event_date" type="date" label="Date de l’événement" :value="$album->event_date?->format('Y-m-d')" />
                 <x-admin.input name="sort_order" type="number" label="Ordre" :value="$album->sort_order ?? 0" min="0" />

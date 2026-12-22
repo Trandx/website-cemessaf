@@ -1,7 +1,10 @@
 <x-layouts.public :seo="$seo">
-    <x-page-header :title="$album->title" :lead="$album->description" :breadcrumbs="['Galerie' => route('gallery.index'), $album->title => url()->current()]" />
+    <x-page-header :title="$album->title" :lead="\App\Support\Markdown::excerpt($album->description, 220) ?: null" :breadcrumbs="['Galerie' => route('gallery.index'), $album->title => url()->current()]" />
     <div class="section pt-8">
         <div class="container-site">
+            @if (mb_strlen(\App\Support\Markdown::excerpt($album->description, 10000)) > 220)
+                <div class="prose-site mb-6">{!! \App\Support\Markdown::toHtml($album->description) !!}</div>
+            @endif
             <p class="meta mb-4">{{ $album->photos->count() }} {{ \Illuminate\Support\Str::plural('visuel', $album->photos->count()) }}. Cliquez sur une image pour l’agrandir.</p>
             <ul class="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>li]:mb-4">
                 @foreach ($album->photos as $photo)

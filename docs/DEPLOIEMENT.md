@@ -4,7 +4,7 @@ Ce document complète la section « Déploiement en production » du [`README`](
 
 ## 1. Prérequis serveur
 
-- PHP 8.2 ou plus (8.3 recommandé) avec `pdo_pgsql` ou `pdo_mysql`, `gd` (WebP), `intl`, `mbstring`, `fileinfo`, `exif`, `openssl`, `curl`.
+- PHP 8.3 ou plus (testé sur 8.3, 8.4 et 8.5 : voir [`COMPATIBILITE-PHP.md`](COMPATIBILITE-PHP.md)) avec `pdo_pgsql` ou `pdo_mysql`, `gd` (WebP), `intl`, `mbstring`, `fileinfo`, `exif`, `openssl`, `curl`.
 - PostgreSQL 14+ (recommandé) ou MySQL 8 / MariaDB 10.6+.
 - Node.js 20+ pour compiler les ressources, ou une compilation en CI qui déploie `public/build`.
 - **Supervisor** (ou systemd) pour le worker, et **cron** pour le planificateur.
@@ -26,9 +26,14 @@ php artisan migrate --force
 php artisan db:seed --force             # premier déploiement : contenus, thème, permissions, profils de contact
 php artisan webx:create-admin           # premier déploiement : super administrateur
 php artisan storage:link
+php artisan media:sync                  # indexe les fichiers existants dans la médiathèque (sans effet s'ils le sont déjà)
 php artisan optimize
 php artisan queue:restart               # après chaque mise à jour : les workers rechargent le code
 ```
+
+**Mise à jour vers la version « modernisation du CMS »** : les migrations créent le stockage, la médiathèque et les menus. Elles recopient aussi les logos du thème dans l’identité visuelle et convertissent les descriptions d’albums en texte long. Aucune donnée n’est supprimée. Lancez ensuite `php artisan media:sync` une fois. Les menus par défaut reproduisent la navigation précédente.
+
+**Mise à jour « espaces public et privé »** : la migration `2026_12_23_000100` regroupe les paramètres de connexion des disques S3 existants dans des connexions réutilisables (sans perte de clés). Les espaces existants et leurs fichiers restent servis. Vérifiez ensuite chaque espace dans **CMS › Stockage** (bouton Tester) : le nouveau diagnostic contrôle aussi qu’un espace privé n’est pas lisible publiquement.
 
 Le seeder `WebxSeeder` est idempotent. Il crée la matrice des permissions par défaut, le thème publié initial aux couleurs du CEMESSAF et les profils de contact des deux centres, à partir des numéros publiés. Les canaux WhatsApp sont créés désactivés. Il ajoute aussi les motifs de rendez-vous par défaut.
 
@@ -42,9 +47,20 @@ Le seeder `WebxSeeder` est idempotent. Il crée la matrice des permissions par d
 | `MAIL_*` | SMTP réel | Notifications par e-mail, accusés de réception des rendez-vous. |
 | `META_GRAPH_VERSION` | `v23.0` | Version de l’API Graph de Meta (Facebook, Instagram, WhatsApp). |
 | `LINKEDIN_API_VERSION` | `202510` | En-tête `LinkedIn-Version` (format AAAAMM). |
+| `MEDIA_MAX_UPLOAD_KB` | `51200` | Poids maximal d’un fichier de la médiathèque (50 Mo). Mêmes réglages PHP et Nginx à ajuster. |
+| `RUSTFS_*` | facultatif | Espaces RustFS public (`rustfs`) et privé (`rustfs-private`, activé par `RUSTFS_PRIVATE_BUCKET` ou `RUSTFS_PRIVATE_ROOT`) définis par l’environnement, sur une connexion commune. Recommandé : les configurer dans **CMS › Stockage**, où les clés sont chiffrées en base. Voir [`STOCKAGE.md`](STOCKAGE.md). |
+| `CSP_EXTRA_IMG`, `CSP_EXTRA_MEDIA`, `CSP_EXTRA_FRAME`, `CSP_EXTRA_CONNECT` | vide | Origines https supplémentaires autorisées par la CSP, séparées par des virgules. Les disques de stockage actifs sont ajoutés automatiquement. |
 | `UPLOAD_VIDEO_MAX_KB` | `102400` | Poids maximal des vidéos téléversées (100 Mo). Ajustez aussi `upload_max_filesize`, `post_max_size` (PHP) et `client_max_body_size` (Nginx). |
 
 > **Versions d’API.** Meta et LinkedIn retirent régulièrement les anciennes versions de leurs API, en général au bout d’un à deux ans. Vérifiez une fois par semestre que les versions configurées sont toujours prises en charge, puis mettez à jour `.env`, lancez `php artisan config:cache` et testez chaque intégration (**Tester la connexion**).
+
+### Stockage objet (RustFS)
+
+1. Créez côté RustFS le bucket (par exemple `web-x`) et un compte limité à la politique de référence (cinq permissions : voir [`STOCKAGE.md`](STOCKAGE.md) § 4). Pour l’espace public seulement, ajoutez une politique de bucket de lecture publique limitée au préfixe `public/*`.
+2. Dans **CMS › Stockage**, configurez le **stockage public** : nouvelle connexion, bucket `web-x`, préfixe `public`. Puis configurez le **stockage privé** : même connexion, bucket `web-x`, préfixe `private`. Chaque espace n’est enregistré qu’après un diagnostic réussi.
+3. Lancez `php artisan storage:migrate --from=public --to=<espace public> --dry-run`, puis la même commande sans `--dry-run`. Faites de même pour `--from=local` vers l’espace privé. Ajoutez `--switch` pour basculer l’index.
+
+Procédure complète, options et retour arrière : [`STOCKAGE.md`](STOCKAGE.md).
 
 ## 4. Worker des files d’attente
 
@@ -98,9 +114,9 @@ Toute requête dont la signature ou le secret est invalide est rejetée (HTTP 40
 2. `sudo supervisorctl status` : le worker tourne.
 3. `php artisan schedule:list` : les tâches sont planifiées.
 4. Back-office :
-   - **Paramètres › Réseaux sociaux** : **Tester la connexion** sur chaque intégration ;
-   - **Paramètres › Personnalisation** : le thème est publié ;
-   - **Paramètres › Profils de contact** : activez les canaux WhatsApp une fois les numéros vérifiés.
+   - **Site web › Intégrations** : **Tester la connexion** sur chaque intégration ;
+   - **Site web › Apparence** : le thème est publié ; **Site web › Identité visuelle** : logos et favicon présents ;
+   - **Site web › Contacts et rendez-vous** : activez les canaux WhatsApp une fois les numéros vérifiés.
 5. Créez un événement de test en brouillon et diffusez-le sur un compte de test. Vérifiez son statut dans **Diffusions sociales**, puis supprimez l’événement.
 6. Envoyez une demande de rendez-vous depuis le site. Vérifiez la notification interne, l’e-mail à l’équipe, l’accusé de réception et le suivi par référence.
 

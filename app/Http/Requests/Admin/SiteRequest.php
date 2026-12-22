@@ -45,6 +45,7 @@ class SiteRequest extends ContentRequest
             'is_active' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'image' => self::imageRules(),
+            'image_library' => ['nullable', 'integer'],
             'remove_image' => ['nullable', 'boolean'],
         ] + $this->slugRules('sites') + $this->seoRules();
     }

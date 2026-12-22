@@ -58,7 +58,7 @@ class AlbumController extends Controller
     public function destroy(Album $album, MediaService $media): RedirectResponse
     {
         $this->authorize('delete', $album);
-        $album->photos->each(fn ($p) => $media->deleteImage($p->path));
+        $album->photos->each(fn ($p) => $media->deleteImage($p->path, $p));
         $album->delete();
         $this->audit('content.deleted', "Suppression de l’album « {$album->title} »", $album);
 

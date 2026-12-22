@@ -36,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(AuditLogger::class);
+        $this->app->singleton(\App\Services\Storage\StorageManager::class);
+        $this->app->singleton(\App\Services\IdentityService::class);
     }
 
     public function boot(): void
@@ -43,10 +45,17 @@ class AppServiceProvider extends ServiceProvider
         Carbon::setLocale('fr');
         Model::shouldBeStrict(! $this->app->isProduction());
         Paginator::defaultView('components.pagination');
+        // @module('appointments') … @else … @endmodule (CMS › Extensions et intégrations)
+        \Illuminate\Support\Facades\Blade::if('module', fn (string $module) => \App\Support\Modules::enabled($module));
 
         if ($this->app->isProduction()) {
             URL::forceScheme('https');
         }
+
+        $this->applyRuntimeSettings();
+
+        // Disques distants configurés dans l'administration (RustFS, S3…).
+        $this->app->make(\App\Services\Storage\StorageManager::class)->register();
 
         $this->registerAuthorization();
         $this->registerRateLimiters();
@@ -98,7 +107,7 @@ class AppServiceProvider extends ServiceProvider
         };
 
         RateLimiter::for('contact', fn (Request $request) => [
-            Limit::perMinute(3)->by('contact:'.$request->ip())->response($logged('contact.throttled')),
+            Limit::perMinute(max(1, (int) Settings::get('contact_rate_per_minute', '3')))->by('contact:'.$request->ip())->response($logged('contact.throttled')),
             Limit::perDay(20)->by('contact-day:'.$request->ip())->response($logged('contact.throttled')),
         ]);
 
@@ -116,17 +125,44 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute(120)->by('webhook:'.$request->ip()));
 
         RateLimiter::for('appointments', fn (Request $request) => [
-            Limit::perMinute(5)->by('rdv:'.$request->ip())->response($logged('appointment.throttled')),
+            Limit::perMinute(max(1, (int) Settings::get('appointments_rate_per_minute', '5')))->by('rdv:'.$request->ip())->response($logged('appointment.throttled')),
             Limit::perDay(20)->by('rdv-day:'.$request->ip())->response($logged('appointment.throttled')),
         ]);
 
         RateLimiter::for('admin-uploads', fn (Request $request) => Limit::perMinute(60)->by('upload:'.$request->user()?->id));
     }
 
+    /**
+     * Réglages modifiables depuis l'administration qui pilotent la configuration
+     * (fuseau horaire, sessions, connexion). Une valeur n'est appliquée que si un
+     * administrateur l'a enregistrée ; sinon la configuration (.env) s'applique.
+     */
+    private function applyRuntimeSettings(): void
+    {
+        try {
+            if (($tz = Settings::stored('site_timezone')) && in_array($tz, \DateTimeZone::listIdentifiers(), true)) {
+                config(['app.timezone' => $tz]);
+                date_default_timezone_set($tz);
+            }
+            if ($locale = Settings::stored('site_locale')) {
+                Carbon::setLocale(in_array($locale, ['fr', 'en'], true) ? $locale : 'fr');
+            }
+            if ($lifetime = (int) Settings::stored('session_lifetime')) {
+                config(['session.lifetime' => max(15, min(720, $lifetime))]);
+            }
+            if ($attempts = (int) Settings::stored('login_attempts')) {
+                config(['security.login_attempts' => max(3, min(20, $attempts))]);
+            }
+        } catch (\Throwable) {
+            // Base indisponible (installation) : configuration par défaut.
+        }
+    }
+
     private function registerPasswordRules(): void
     {
         Password::defaults(function () {
-            $rule = Password::min(12)->letters()->mixedCase()->numbers()->symbols();
+            $min = max(12, min(64, (int) (Settings::stored('password_min_length') ?: 12)));
+            $rule = Password::min($min)->letters()->mixedCase()->numbers()->symbols();
 
             return $this->app->isProduction() ? $rule->uncompromised() : $rule;
         });
@@ -147,6 +183,7 @@ class AppServiceProvider extends ServiceProvider
             $preview = request()->hasSession() && request()->session()->get('theme_preview') && Permissions::check(auth()->user(), 'theme.manage');
             $theme = $preview ? $themes->draft() : $themes->published();
             $view->with('currentTheme', $theme);
+            $view->with('identity', app(\App\Services\IdentityService::class));
             $view->with('themePreview', $preview);
             $view->with('themeCss', $preview ? $themes->css($theme->tokens ?? []) : Cache::rememberForever('theme.css', fn () => $themes->publishedCss()));
             $view->with('settings', Settings::all());
@@ -162,6 +199,7 @@ class AppServiceProvider extends ServiceProvider
             Cache::forget('contact.widget');
             Cache::forget('nav.sites');
             Cache::forget('nav.pages');
+            app(\App\Services\MenuService::class)->flush(); // pages institutionnelles des menus
             Cache::forget('sitemap.xml');
         };
         foreach ([Site::class, Page::class, Service::class, Post::class, Album::class, Video::class, \App\Models\ContactProfile::class, \App\Models\ContactChannel::class] as $model) {

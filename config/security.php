@@ -31,16 +31,37 @@ return [
         'logo_max_kb' => 2048,
     ],
 
-    // Domaines externes autorisés par la Content Security Policy.
+    /*
+    | Content Security Policy — sources autorisées par directive.
+    | Construite par App\Support\ContentSecurityPolicy, qui ajoute :
+    |  - les domaines saisis dans l'administration (Site web › Sécurité) ;
+    |  - les origines des disques distants actifs (RustFS, S3, CDN) pour img-src et media-src.
+    | Variables CSP_EXTRA_* : listes séparées par des virgules (ex. stockage externe).
+    */
     'csp' => [
-        'frame' => ['https://www.youtube-nocookie.com', 'https://www.openstreetmap.org'],
+        'frame' => [
+            'https://www.youtube-nocookie.com',
+            'https://www.openstreetmap.org',
+            ...array_filter(explode(',', (string) env('CSP_EXTRA_FRAME', ''))),
+        ],
         'img' => [
             "'self'",
             'data:',
             'blob:',
             'https://i.ytimg.com',
-            env('APP_URL'), // Indispensable si Laravel génère des URL absolues (ex: asset('storage/...'))
-            // 'https://votre-bucket-s3-ou-cdn.com', // Décommentez si vous utilisez un stockage externe
+            env('APP_URL'), // Nécessaire pour les URL absolues générées par Laravel
+            ...array_filter(explode(',', (string) env('CSP_EXTRA_IMG', ''))), // ex. https://votre-bucket-s3-ou-cdn.com
         ],
+        'media' => [
+            "'self'",
+            'blob:',
+            env('APP_URL'),
+            ...array_filter(explode(',', (string) env('CSP_EXTRA_MEDIA', ''))),
+        ],
+        'connect' => [
+            "'self'",
+            ...array_filter(explode(',', (string) env('CSP_EXTRA_CONNECT', ''))),
+        ],
+        'font' => ["'self'"],
     ],
 ];

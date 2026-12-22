@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Settings;
+
 use App\Models\Album;
 use App\Models\Page;
 use App\Models\Post;
@@ -46,7 +48,7 @@ class SeoController extends Controller
 
     public function robots(): Response
     {
-        $lines = app()->isProduction()
+        $lines = app()->isProduction() && Settings::bool('seo_indexing')
             ? ['User-agent: *', 'Disallow: /admin', 'Disallow: /documents/', '', 'Sitemap: '.route('sitemap')]
             : ['User-agent: *', 'Disallow: /']; // pré-production : ne pas indexer
 

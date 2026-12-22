@@ -15,7 +15,7 @@
                             <div class="card-body">
                                 <h3 class="text-h4"><a href="{{ route('gallery.show', $album) }}" class="stretched text-strong no-underline">{{ $album->title }}</a></h3>
                                 <p class="meta mt-1">{{ $album->photos_count }} {{ \Illuminate\Support\Str::plural('visuel', $album->photos_count) }}@if($album->site), {{ $album->site->city }}@endif @if($album->event_date), {{ $album->event_date->translatedFormat('F Y') }}@endif</p>
-                                @if ($album->description)<p class="mt-3 text-sm text-subtle">{{ \Illuminate\Support\Str::limit($album->description, 120) }}</p>@endif
+                                @if ($album->description)<p class="mt-3 text-sm text-subtle">{{ \App\Support\Markdown::excerpt($album->description, 120) }}</p>@endif
                             </div>
                         </li>
                     @endforeach

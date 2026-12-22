@@ -37,7 +37,7 @@ class PostController extends Controller
                 ->when($request->integer('categorie'), fn ($q, $id) => $q->where('category_id', $id))
                 ->when($request->filled('q'), fn ($q) => $q->whereLike('title', '%'.$request->string('q').'%'))
                 ->when($type === 'event', fn ($q) => $q->orderByDesc('event_starts_at'), fn ($q) => $q->orderByRaw('published_at IS NULL DESC')->orderByDesc('published_at'))
-                ->paginate(25)->withQueryString(),
+                ->paginate(\App\Support\Settings::perPage())->withQueryString(),
             'categories' => Category::query()->orderBy('sort_order')->get(),
         ]);
     }
@@ -87,7 +87,7 @@ class PostController extends Controller
         $this->authorize('delete', $post);
         $this->deleteDocuments($post);
         $this->deleteMediaItems($post);
-        app(\App\Services\MediaService::class)->deleteImage($post->cover_path);
+        app(\App\Services\MediaService::class)->deleteImage($post->cover_path, $post);
         $post->delete();
         $this->audit('content.deleted', "Suppression de « {$post->title} »", $post);
 
@@ -143,7 +143,7 @@ class PostController extends Controller
             'categories' => Category::query()->orderBy('sort_order')->get(),
             'sites' => Site::query()->active()->get(),
             'authors' => User::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
-            'integrations' => Gate::allows('publish', $post->exists ? $post : Post::class)
+            'integrations' => \App\Support\Modules::enabled('social') && Gate::allows('publish', $post->exists ? $post : Post::class)
                 ? SocialIntegration::query()->where('is_active', true)->orderBy('platform')->orderBy('name')->get()
                 : collect(),
         ];

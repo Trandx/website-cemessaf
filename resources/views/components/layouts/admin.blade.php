@@ -6,38 +6,17 @@
     $pendingAppointments = Gate::allows('appointments.manage') ? \App\Models\Appointment::query()->open()->count() : 0;
     $failedSocial = Gate::allows('social.publish') ? \App\Models\SocialPublication::query()->where('status', 'failed')->count() : 0;
     $unreadMessages = Gate::allows('messages.manage') ? \App\Models\ContactMessage::query()->unread()->count() : 0;
-    $postType = optional(request()->route('post'))->type ?? request('type');
-    $serviceKind = optional(request()->route('service'))->kind ?? request('kind');
-    $groups = [
-        null => [
-            ['Tableau de bord', route('admin.dashboard'), 'layout-dashboard', request()->routeIs('admin.dashboard'), true, null],
-        ],
-        'Contenus' => [
-            ['Page d’accueil', route('admin.home.edit'), 'house', request()->routeIs('admin.home.*'), Gate::allows('structure.manage'), null],
-            ['Pages', route('admin.pages.index'), 'file-text', request()->routeIs('admin.pages.*'), true, null],
-            ['Actualités', route('admin.posts.index'), 'newspaper', request()->routeIs('admin.posts.*') && $postType !== 'event', true, null],
-            ['Événements', route('admin.posts.index', ['type' => 'event']), 'calendar-days', request()->routeIs('admin.posts.*') && $postType === 'event', true, null],
-            ['Services', route('admin.services.index'), 'stethoscope', request()->routeIs('admin.services.*') && $serviceKind !== 'activity', true, null],
-            ['Activités', route('admin.services.index', ['kind' => 'activity']), 'heart-pulse', request()->routeIs('admin.services.*') && $serviceKind === 'activity', true, null],
-            ['Catégories', route('admin.categories.index'), 'tags', request()->routeIs('admin.categories.*'), true, null],
-        ],
-        'Médias' => [
-            ['Galerie photo', route('admin.albums.index'), 'images', request()->routeIs('admin.albums.*'), true, null],
-            ['Vidéos', route('admin.videos.index'), 'monitor-play', request()->routeIs('admin.videos.*'), true, null],
-            ['Carrousels', route('admin.slides.index'), 'layers', request()->routeIs('admin.slides.*'), true, null],
-        ],
-        'Communication' => [
-            ['Rendez-vous', route('admin.appointments.index'), 'calendar-check', request()->routeIs('admin.appointments.*'), Gate::allows('appointments.manage'), $pendingAppointments ?: null],
-            ['Diffusions sociales', route('admin.social.history'), 'megaphone', request()->routeIs('admin.social.*'), Gate::allows('social.publish'), $failedSocial ? ['danger', $failedSocial] : null],
-            ['Messages', route('admin.messages.index'), 'inbox', request()->routeIs('admin.messages.*'), Gate::allows('messages.manage'), $unreadMessages ?: null],
-        ],
-        'Administration' => [
-            ['Implantations', route('admin.sites.index'), 'map-pin', request()->routeIs('admin.sites.*'), true, null],
-            ['Paramètres', route('admin.settings.hub'), 'settings', request()->routeIs('admin.settings.*', 'admin.integrations.*', 'admin.contacts.*', 'admin.customization.*', 'admin.appointment-settings.*', 'admin.notification-settings.*', 'admin.permissions.*'), true, null],
-            ['Utilisateurs', route('admin.users.index'), 'users', request()->routeIs('admin.users.*'), Gate::allows('viewAny', \App\Models\User::class), null],
-            ['Journal d’activité', route('admin.audit.index'), 'scroll-text', request()->routeIs('admin.audit.*'), Gate::allows('audit.view'), null],
-        ],
-    ];
+    $nav = \App\Support\AdminNavigation::sidebar([
+        'appointments' => $pendingAppointments ?: null,
+        'social' => $failedSocial ? ['danger', $failedSocial] : null,
+        'messages' => $unreadMessages ?: null,
+    ]);
+    $currentSpace = \App\Support\AdminNavigation::currentSpace();
+    // Fil d'Ariane : « Paramètres » devient l'espace de la page (Site web ou CMS).
+    if ($currentSpace && isset($breadcrumbs['Paramètres'])) {
+        $breadcrumbs = [\App\Support\AdminNavigation::SPACES[$currentSpace]['label'] => route('admin.settings.hub', ['espace' => $currentSpace])] + array_diff_key($breadcrumbs, ['Paramètres' => true]);
+    }
+    $splash = \App\Support\Settings::bool('admin_splash');
 @endphp
 <!DOCTYPE html>
 <html lang="fr">
@@ -53,10 +32,10 @@
     <style nonce="{{ Vite::cspNonce() }}">.wx-splash-seen .wx-splash{display:none}</style>
 </head>
 <body class="wx bg-muted">
-    <x-webx.splash />
+    @if ($splash)<x-webx.splash />@endif
     <a class="skip-link" href="#contenu">Aller au contenu</a>
-    <div class="lg:grid lg:min-h-screen lg:grid-cols-[14.5rem_minmax(0,1fr)]">
-        <aside id="admin-sidebar" class="wx-sidebar fixed inset-y-0 left-0 z-50 w-64 -translate-x-full overflow-y-auto px-2.5 py-3 transition-transform data-[open]:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0" aria-label="Menu d’administration">
+    <div class="lg:grid lg:min-h-screen lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <aside id="admin-sidebar" class="wx-sidebar fixed inset-y-0 left-0 z-50 w-[18.5rem] max-w-[86vw] -translate-x-full overflow-y-auto overscroll-contain px-3 py-3 transition-transform data-[open]:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0" aria-label="Menu d’administration">
             <div class="mb-4 flex items-center justify-between px-1.5">
                 <a href="{{ route('admin.dashboard') }}" class="block" aria-label="Web-X, tableau de bord"><img src="{{ asset('brand/webx-logo-dark.svg') }}" alt="Web-X" class="h-7 w-auto"></a>
                 <button type="button" class="btn btn-icon btn-sm text-white lg:hidden" data-sidebar-toggle aria-label="Fermer le menu"><x-icon name="x" /></button>
@@ -64,37 +43,21 @@
             <a href="{{ route('home') }}" target="_blank" class="mb-4 flex items-center gap-2 rounded-md border border-line-inverse px-2 py-1.5 text-xs text-on-inverse-muted no-underline hover:text-white">
                 <span class="dot dot-success" aria-hidden="true"></span><span class="min-w-0 flex-1 truncate">{{ \App\Support\Settings::get('site_name') }}</span><x-icon name="external-link" class="[--icon-size:0.8rem]" />
             </a>
-            <nav class="space-y-3">
-                @foreach ($groups as $label => $items)
-                    @php $visible = array_filter($items, fn ($i) => $i[4]); @endphp
-                    @if ($visible)
-                        <div>
-                            @if ($label)<p class="mb-1 px-2 text-xs font-semibold text-on-inverse-muted">{{ $label }}</p>@endif
-                            <ul class="space-y-px">
-                                @foreach ($visible as [$text, $url, $icon, $active, $show, $badge])
-                                    <li>
-                                        <a href="{{ $url }}" class="admin-nav-link" @if($active) aria-current="page" @endif>
-                                            <x-icon :name="$icon" /> <span class="flex-1">{{ $text }}</span>
-                                            @if (is_array($badge))<span class="badge badge-danger">{{ $badge[1] }}</span>@elseif ($badge)<span class="badge badge-warning">{{ $badge }}</span>@endif
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-                @endforeach
-            </nav>
+            <x-admin.sidebar :nav="$nav" />
         </aside>
+        <div class="wx-sidebar-backdrop" data-sidebar-backdrop hidden></div>
 
         <div class="min-w-0">
             <header class="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-line bg-page/95 px-3 backdrop-blur sm:px-5">
                 <button type="button" class="btn btn-ghost btn-icon btn-sm lg:hidden" data-sidebar-toggle aria-expanded="false" aria-controls="admin-sidebar"><x-icon name="panel-left" /><span class="sr-only">Ouvrir le menu</span></button>
-                @if ($breadcrumbs)
-                    <nav aria-label="Fil d’Ariane" class="hidden min-w-0 truncate text-sm text-subtle sm:block">
-                        @foreach ($breadcrumbs as $label => $url)<a href="{{ $url }}" class="link-quiet">{{ $label }}</a> <span aria-hidden="true">/</span> @endforeach
-                        <span class="text-strong">{{ \Illuminate\Support\Str::limit($title, 50) }}</span>
-                    </nav>
-                @endif
+                <div class="min-w-0" data-breadcrumbs>
+                    @if ($breadcrumbs)
+                        <nav aria-label="Fil d’Ariane" class="hidden min-w-0 truncate text-sm text-subtle sm:block">
+                            @foreach ($breadcrumbs as $label => $url)<a href="{{ $url }}" class="link-quiet">{{ $label }}</a> <span aria-hidden="true">/</span> @endforeach
+                            <span class="text-strong">{{ \Illuminate\Support\Str::limit($title, 50) }}</span>
+                        </nav>
+                    @endif
+                </div>
                 <div class="ml-auto flex items-center gap-1">
                     {{-- Notifications internes --}}
                     <div class="relative" data-dropdown>
@@ -149,6 +112,10 @@
         </div>
     </div>
 
+    @can('media.view')
+        {{-- Médiathèque : configuration du sélecteur (îlot Vue chargé à la demande) --}}
+        <script type="application/json" id="wx-media-config" nonce="{{ Vite::cspNonce() }}">@json(app(\App\Http\Controllers\Admin\Cms\MediaLibraryController::class)->clientConfig())</script>
+    @endcan
     <dialog id="confirm-dialog" class="modal" aria-labelledby="confirm-title">
         <div class="modal-body">
             <div class="flex gap-3">

@@ -31,7 +31,7 @@
                 @if ($item->contactProfiles()->exists())
                     <x-content-contacts :model="$item" title="Contacts" />
                 @else
-                    <a href="{{ route('appointments.create') }}" class="btn btn-primary w-full"><x-icon name="calendar-check" /> Prendre rendez-vous</a>
+                    @module('appointments')<a href="{{ route('appointments.create') }}" class="btn btn-primary w-full"><x-icon name="calendar-check" /> Prendre rendez-vous</a>@else<a href="{{ route('contact') }}" class="btn btn-primary w-full"><x-icon name="phone" /> Nous contacter</a>@endmodule
                 @endif
             </aside>
         </div>

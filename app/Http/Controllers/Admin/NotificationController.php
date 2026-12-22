@@ -16,7 +16,7 @@ class NotificationController extends Controller
             $query = $request->user()->unreadNotifications();
         }
 
-        return view('admin.notifications.index', ['notifications' => $query->paginate(30)->withQueryString()]);
+        return view('admin.notifications.index', ['notifications' => $query->paginate(\App\Support\Settings::perPage())->withQueryString()]);
     }
 
     public function read(Request $request, string $id): RedirectResponse

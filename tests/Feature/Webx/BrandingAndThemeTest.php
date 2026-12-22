@@ -122,13 +122,19 @@ class BrandingAndThemeTest extends TestCase
         $admin = $this->user(Role::Admin);
         $svg = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><script>alert(1)</script><circle cx="10" cy="10" r="8"/></svg>');
 
-        $this->actingAs($admin)->post(route('admin.customization.logo'), ['slot' => 'main', 'logo' => $svg])->assertSessionHasNoErrors();
-        $draft = app(ThemeService::class)->draft();
-        $stored = Storage::disk('public')->get($draft->logos['main']['path']);
-        $this->assertStringNotContainsString('<script', $stored);
+        // Identité visuelle : distincte du thème, appliquée dès l'enregistrement (pas de brouillon).
+        $this->actingAs($admin)->post(route('admin.site.identity.upload'), ['slot' => 'main', 'file' => $svg])->assertSessionHasNoErrors();
+        $logo = app(\App\Services\IdentityService::class)->logo('main');
+        $this->assertStringNotContainsString('<script', Storage::disk('public')->get($logo['path']));
+        $this->get('/')->assertSee(Storage::disk('public')->url($logo['path']), false);
 
+        // Le thème ne contient plus de logos ; publier un thème ne les modifie pas.
         $this->actingAs($admin)->post(route('admin.customization.publish'));
-        $this->get('/')->assertSee(Storage::disk('public')->url($draft->logos['main']['path']), false);
+        $this->assertSame($logo['path'], app(\App\Services\IdentityService::class)->logo('main')['path']);
+
+        $this->actingAs($admin)->delete(route('admin.site.identity.remove', 'main'))->assertRedirect();
+        $this->assertNull(app(\App\Services\IdentityService::class)->logo('main'));
+        $this->actingAs($this->user(Role::Editor))->get(route('admin.site.identity.edit'))->assertForbidden();
     }
 
     public function test_only_authorized_users_can_customize(): void

@@ -9,6 +9,19 @@ use Illuminate\Http\UploadedFile;
 
 abstract class TestCase extends BaseTestCase
 {
+    /**
+     * Audit de compatibilité PHP (8.4, 8.5…) : avec WEBX_STRICT_DEPRECATIONS=1, toute
+     * dépréciation déclenchée pendant un test (code de l'application ou dépendance) fait
+     * échouer ce test, au lieu d'être ignorée comme Laravel le fait par défaut en test.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        if (getenv('WEBX_STRICT_DEPRECATIONS')) {
+            $this->withoutDeprecationHandling();
+        }
+    }
+
     protected function user(Role $role = Role::Editor, array $attributes = []): User
     {
         return User::factory()->role($role)->create($attributes);

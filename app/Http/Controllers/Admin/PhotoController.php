@@ -65,7 +65,7 @@ class PhotoController extends Controller
     public function destroy(Photo $photo, MediaService $media): RedirectResponse
     {
         $this->authorize('update', $photo->album);
-        $media->deleteImage($photo->path);
+        $media->deleteImage($photo->path, $photo);
         $photo->delete();
         $this->audit('content.deleted', 'Suppression d’une photo de l’album « '.$photo->album->title.' »', $photo->album);
 

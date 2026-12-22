@@ -13,7 +13,7 @@
                     </p>
                 @endif
                 <div class="mt-9 flex flex-wrap gap-3">
-                    <a href="{{ route('appointments.create') }}" class="btn btn-primary"><x-icon name="calendar-check" /> Prendre rendez-vous</a>
+                    @module('appointments')<a href="{{ route('appointments.create') }}" class="btn btn-primary"><x-icon name="calendar-check" /> Prendre rendez-vous</a>@endmodule
                     <a href="{{ route('sites.index') }}" class="btn btn-secondary"><x-icon name="map-pin" /> Trouver un centre</a>
                 </div>
 
@@ -40,8 +40,8 @@
                         <span class="l2">E M</span>
                         <span class="l3">E S S</span>
                         <span class="l4">A F</span>
-                        <span class="l5">YAOUNDÉ - DOUALA</span>
-                        <span class="l6">OPHTALMOLOGIE - BUCCO-DENTAIRE</span>
+                        <span class="l5">YAOUNDÉ  DOUALA</span>
+                        <span class="l6">OPHTALMOLOGIE  DENTAIRE</span>
                     </div>
                     <div class="duochrome mt-5"></div>
                 </div>

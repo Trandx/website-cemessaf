@@ -18,3 +18,6 @@ Schedule::command('social:refresh-tokens')->hourly()->withoutOverlapping();
 
 // Purge des jetons de réinitialisation de mot de passe expirés.
 Schedule::command('auth:clear-resets')->daily();
+
+// Témoin de fonctionnement du planificateur (CMS › Système).
+Schedule::call(fn () => \Illuminate\Support\Facades\Cache::forever('scheduler.heartbeat', now()->toIso8601String()))->everyMinute()->name('scheduler-heartbeat');

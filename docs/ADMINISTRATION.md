@@ -14,11 +14,15 @@ Ce guide s’adresse aux personnes qui gèrent le site du CEMESSAF au quotidien.
 4. [Événements](#événements)
 5. [Réseaux sociaux](#réseaux-sociaux)
 6. [Diffusions sociales : suivi et relance](#diffusions-sociales--suivi-et-relance)
-7. [Personnalisation du site](#personnalisation-du-site)
-8. [Profils de contact](#profils-de-contact)
-9. [Rendez-vous](#rendez-vous)
-10. [Paramètres](#paramètres)
-11. [Utilisateurs, rôles et permissions](#utilisateurs-rôles-et-permissions)
+7. [Apparence](#apparence)
+8. [Identité visuelle](#identité-visuelle)
+9. [Navigation (menus)](#navigation-menus)
+10. [Profils de contact](#profils-de-contact)
+11. [Rendez-vous](#rendez-vous)
+12. [Paramètres : Site web et CMS](#paramètres)
+13. [Médiathèque](#médiathèque)
+14. [Éditeur de texte (Markdown)](#éditeur-de-texte-markdown)
+15. [Utilisateurs, rôles et permissions](#utilisateurs-rôles-et-permissions)
 
 ---
 
@@ -128,7 +132,7 @@ Chaque compte a son propre statut : **En attente**, **En cours**, **Publiée**, 
 
 ## Réseaux sociaux
 
-**Paramètres › Réseaux sociaux et intégrations.** Cette section est réservée aux personnes qui ont le droit « Gérer les intégrations ».
+**Site web › Intégrations.** Cette section est réservée aux personnes qui ont le droit « Gérer les intégrations ».
 
 ### Principes de sécurité
 
@@ -171,24 +175,50 @@ Le menu **Communication › Diffusions sociales** liste toutes les diffusions. E
 
 Les erreurs temporaires (réseau indisponible, limite de débit) sont relancées automatiquement 3 fois, à intervalles croissants, avant de passer en échec.
 
-## Personnalisation du site
+## Apparence
 
-**Paramètres › Personnalisation du site** (droit « Personnaliser les logos et le thème »).
+**Site web › Apparence** (droit « Personnaliser le thème »). L’apparence décide **comment** le site s’affiche. Les logos sont dans **Identité visuelle**.
 
-1. **Logos** : logo principal, logo secondaire (compact), logo pour fonds sombres, favicon.
-   - Les SVG sont **nettoyés automatiquement** (aucun script n’est conservé) et animés dans l’écran de démarrage du site.
-   - Les formats PNG, JPEG et WebP sont aussi acceptés, jusqu’à 2 Mo.
-   - Sans logo, le logo par défaut est affiché.
-2. **Couleurs** : principale, secondaire, accentuation, titres, textes, arrière-plan, surfaces, bordures, pied de page. Un **avertissement de contraste** apparaît si le texte risque d’être difficile à lire (seuils WCAG AA).
+1. **Couleurs** : principale, secondaire, accentuation, titres, textes, arrière-plan, surfaces, bordures, pied de page. Un **avertissement de contraste** apparaît si le texte risque d’être difficile à lire (seuils WCAG AA).
+2. **Modes clair et sombre** : *Clair*, *Sombre* ou *Automatique* (le site suit le réglage de l’appareil du visiteur), avec une palette dédiée au mode sombre.
 3. **Typographie** : police des titres et police des textes.
 4. **Composants** : forme des boutons, style des cartes, arrondis, densité.
-5. **Aperçu en direct** : la page d’accueil s’affiche à droite et change à chaque réglage, sans rien enregistrer. Les boutons ordinateur, tablette et mobile changent la largeur de l’aperçu. **Naviguer en aperçu** ouvre tout le site avec le brouillon, visible par vous seul ; un bandeau permet de quitter l’aperçu.
+5. **Aperçu en direct** : la page d’accueil s’affiche à droite et change à chaque réglage, sans rien enregistrer.
+   - Le soleil et la lune basculent l’aperçu en mode clair ou sombre.
+   - Les boutons ordinateur, tablette et mobile changent sa largeur.
+   - **Naviguer en aperçu** ouvre tout le site avec le brouillon, visible par vous seul.
 6. **Enregistrer le brouillon**, puis **Publier**. Le site public change immédiatement, sans intervention technique.
-7. **Versions** : chaque publication conserve la précédente. **Restaurer** recharge une ancienne version dans le brouillon. **Restaurer le thème par défaut** remet les couleurs et styles d’origine ; les logos sont conservés.
+7. **Versions** : chaque publication conserve la précédente. **Restaurer** recharge une ancienne version dans le brouillon. **Restaurer le thème par défaut** ne touche pas à l’identité visuelle.
+
+## Identité visuelle
+
+**Site web › Identité visuelle**. L’identité décide **qui** s’affiche. Elle s’applique dès l’enregistrement, sans brouillon.
+
+- **Logos** : principal (en-tête, écran de démarrage animé), secondaire (compact), pour fonds sombres (pied de page et mode sombre), **favicon** (32 et 180 px générés automatiquement).
+  - Les SVG sont **nettoyés automatiquement** : aucun script n’est conservé.
+  - PNG, JPEG et WebP sont aussi acceptés, jusqu’à 2 Mo.
+- **Image de partage** : affichée quand une page partagée sur les réseaux sociaux n’a pas d’image propre (1200 px de large conseillés).
+- **Nom de l’organisation** et **slogan**.
+- **Ressources institutionnelles** : charte graphique, logos haute définition, kit presse… choisis dans la médiathèque.
+
+## Navigation (menus)
+
+**Site web › Navigation**, avec deux onglets : **Menu principal (en-tête)** et **Liens du pied de page**.
+
+- **Ordre** : glissez la poignée, ou utilisez les flèches ↑ ↓ (au clavier : flèches haut et bas sur la poignée).
+- **Visible** : décochez pour masquer un lien sans le supprimer.
+- **Réglages du lien** :
+  - libellé ;
+  - type : page du site, page de contenu, adresse personnalisée (`/…`, `https://`, `mailto:`, `tel:`), ou liste automatique des pages institutionnelles ;
+  - emplacement : premier niveau ou sous-menu d’un autre lien (deux niveaux au maximum) ;
+  - icône ;
+  - ouverture dans un nouvel onglet.
+- **Ajouter un lien** : il est ajouté en fin de menu, masqué. Réglez-le, cochez « Visible », puis enregistrez.
+- Une page de contenu dépubliée disparaît du menu d’elle-même. **Rétablir le menu par défaut** remet les menus d’origine.
 
 ## Profils de contact
 
-**Paramètres › Profils de contact.** Un profil, par exemple « Centre de Douala », regroupe un numéro principal et plusieurs **canaux** :
+**Site web › Contacts et rendez-vous › Profils de contact.** Un profil, par exemple « Centre de Douala », regroupe un numéro principal et plusieurs **canaux** :
 
 - appel ;
 - WhatsApp ;
@@ -240,7 +270,7 @@ Dans le back-office, **Communication › Rendez-vous** :
 
 Statuts : En attente, Confirmé, Refusé, Reporté, Terminé, Annulé.
 
-**Paramètres › Prise de rendez-vous** :
+**Site web › Contacts et rendez-vous › Prise de rendez-vous** :
 
 - moyens proposés : appel, WhatsApp, formulaire ;
 - texte d’introduction ;
@@ -252,26 +282,76 @@ Statuts : En attente, Confirmé, Refusé, Reporté, Terminé, Annulé.
 
 ## Paramètres
 
-La page **Paramètres** regroupe 8 sections. Celles auxquelles vous n’avez pas accès sont grisées.
+La barre latérale commence par le **Tableau de bord**, suivi de deux blocs repliables : **Site web** (contenus, médias, communication et réglages du site) et **CMS** (réglages internes). Le nombre à droite d’un bloc indique combien de liens il contient ; un seul bloc est ouvert à la fois, celui de la page affichée. Sur téléphone et tablette, le bouton de menu en haut à gauche ouvre la barre ; elle se ferme en touchant le fond ou avec la touche Échap. Chaque réglage a un seul emplacement. Les sections auxquelles vous n’avez pas accès sont grisées sur la page **Paramètres**.
 
-1. Informations générales
-2. Identité visuelle et logos
-3. Personnalisation du thème
-4. Réseaux sociaux et intégrations API
-5. Profils de contact
-6. Prise de rendez-vous
-7. Notifications : envoi par e-mail par type d’événement, et adresses supplémentaires (accueil, direction…)
-8. Sécurité et permissions
+**Site web** (ce que voient les visiteurs) :
+
+| Section | Contenu |
+| --- | --- |
+| Général | nom court du site, description, mention sur les rendez-vous, langue, fuseau horaire, liens YouTube et Facebook |
+| Apparence | thème, modes clair et sombre (voir plus haut) |
+| Identité visuelle | logos, favicon, image de partage, nom, slogan, ressources |
+| SEO | description par défaut, séparateur des titres, indexation par les moteurs (désactivable pendant la préparation), codes Google Search Console et Bing |
+| Pages | composition de la page d’accueil |
+| Navigation | menus de l’en-tête et du pied de page |
+| Médias | qualité des images WebP, poids maximal d’une image |
+| Intégrations | réseaux sociaux et services externes |
+| Contacts et rendez-vous | profils de contact, réglages de la prise de rendez-vous |
+| Sécurité | domaines externes autorisés (images, vidéos, iframes, API), limites anti-abus des formulaires publics |
+
+**CMS** (fonctionnement interne) :
+
+| Section | Contenu |
+| --- | --- |
+| Général | éléments par page dans les listes, animation d’ouverture, adresse des alertes techniques |
+| Utilisateurs et rôles | comptes, matrice des permissions |
+| Stockage | **stockage public** (médias) et **stockage privé** (documents), chacun sur le serveur ou sur RustFS / S3 ; connexions réutilisables ; diagnostic avant enregistrement ; politique IAM suggérée ; migration (voir [`STOCKAGE.md`](STOCKAGE.md)) |
+| Médiathèque | tous les fichiers (voir ci-dessous) |
+| Sécurité | double authentification obligatoire par rôle, tentatives de connexion, longueur des mots de passe, durée de session, journal d’activité |
+| Notifications | événements signalés, e-mails, destinataires |
+| Système | versions, planificateur, tâches en attente ou échouées, journal technique, vider les caches, **maintenance du site public** |
+| Extensions et intégrations | activer ou désactiver les modules : rendez-vous en ligne, diffusion sociale, bouton de contact, écran d’ouverture |
+
+Les modifications s’enregistrent **sans recharger la page**. Un message confirme l’enregistrement et les erreurs s’affichent sous les champs concernés, sans perte de saisie.
+
+## Médiathèque
+
+**CMS › Médiathèque** centralise tous les fichiers du site.
+
+- **Ajouter** : glissez des fichiers sur la page ou cliquez sur **Téléverser**. La progression s’affiche pour chaque fichier. Les photos sont optimisées automatiquement.
+- **Organiser** : créez des dossiers, puis déplacez-y un ou plusieurs fichiers (cases à cocher, **Déplacer**). Les liens ne sont jamais cassés.
+- **Rechercher et filtrer** : par nom, type (images, vidéos, documents), stockage ; tri par date, nom ou poids ; affichage en grille ou en liste.
+- **Détails** : nom, texte alternatif (décrit l’image pour les personnes malvoyantes), dossier, type, poids, dimensions, date, emplacement. Vous y trouvez aussi la liste des contenus qui utilisent le fichier et **Copier le lien**.
+- **Réutiliser** : dans un formulaire, le bouton **Médiathèque** à côté d’une image (ou **Ajouter depuis la médiathèque** pour une galerie) choisit un fichier existant, sans le dupliquer.
+- **Supprimer** : impossible tant que le fichier est utilisé. La médiathèque indique les contenus concernés.
+
+## Éditeur de texte (Markdown)
+
+Les descriptions, corps de pages, blocs de la page d’accueil, descriptions d’albums et de vidéos s’écrivent en **Markdown**. La barre d’outils insère la syntaxe pour vous :
+
+| Résultat | Saisie |
+| --- | --- |
+| Titre | `## Titre` |
+| **Gras**, *italique*, ~~barré~~ | `**gras**`, `*italique*`, `~~barré~~` |
+| Liste | `- élément` ou `1. élément` |
+| Lien | `[texte](https://…)` |
+| Image | bouton « image » (choix dans la médiathèque) |
+| Citation | `> texte` |
+| Tableau | bouton « tableau » |
+| Code | bouton « code » |
+
+Raccourcis : Ctrl+B (gras), Ctrl+I (italique), Ctrl+K (lien). Le bouton **Aperçu**, à droite du libellé, montre le rendu exact du site dans une fenêtre. Le texte reste modifiable dans son champ. Le HTML saisi n’est jamais exécuté : il est supprimé à l’affichage.
 
 ## Utilisateurs, rôles et permissions
 
 Rôles : **Contributeur**, **Éditeur**, **Administrateur**, **Super administrateur**.
 
-Le super administrateur ajuste les droits de chaque rôle dans **Paramètres › Sécurité et permissions**. La matrice est regroupée en trois familles :
+Le super administrateur ajuste les droits de chaque rôle dans **CMS › Utilisateurs et rôles › Permissions**. La matrice est regroupée en trois familles :
 
 - **Contenus** : créer, publier, supprimer, structure ;
 - **Communication** : diffusion sociale, rendez-vous, messages, contacts ;
-- **Configuration sensible** : intégrations et clés API, thème, paramètres, implantations, utilisateurs, journal.
+- **Médias** : consulter et gérer la médiathèque ;
+- **Configuration sensible** : intégrations et clés API, apparence et identité, paramètres, stockage, système, implantations, utilisateurs, journal.
 
 Les changements s’appliquent immédiatement et sont consignés dans le journal d’activité. Le bouton **Restaurer les permissions par défaut** revient à la configuration d’origine.
 

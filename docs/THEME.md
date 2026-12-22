@@ -100,6 +100,6 @@ L’échelle Tailwind (`p-2`, `gap-3`…) est indexée sur `--space-unit` : réd
 
 ## Personnalisation sans redéploiement
 
-Les valeurs de `theme.css` sont les **valeurs par défaut**. Les administrateurs autorisés les surchargent depuis **Paramètres › Personnalisation du site** : couleurs, polices, arrondis, style des boutons et des cartes, densité, logos. Le thème publié est injecté dans chaque page sous forme de variables CSS, avec un nonce compatible avec la CSP, et mis en cache. Le détail du fonctionnement est dans [`TECHNIQUE.md`](TECHNIQUE.md#5-personnalisation-du-site).
+Les valeurs de `theme.css` sont les **valeurs par défaut**. Les administrateurs autorisés les surchargent depuis **Site web › Apparence** : couleurs, modes clair et sombre, polices, arrondis, style des boutons et des cartes, densité. Les logos sont dans **Site web › Identité visuelle**. Le thème publié est injecté dans chaque page sous forme de variables CSS, avec un nonce compatible avec la CSP, et mis en cache. Le détail du fonctionnement est dans [`TECHNIQUE.md`](TECHNIQUE.md#5-apparence-et-identité-visuelle).
 
 Le back-office garde l’identité **Web-X** (`resources/css/webx.css`, classe `.wx`). Il n’est pas affecté par la personnalisation du site client.

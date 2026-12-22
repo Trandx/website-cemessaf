@@ -61,7 +61,7 @@ class SiteController extends Controller
     public function destroy(Site $site): RedirectResponse
     {
         $this->authorize('delete', $site);
-        app(\App\Services\MediaService::class)->deleteImage($site->image_path);
+        app(\App\Services\MediaService::class)->deleteImage($site->image_path, $site);
         $site->delete();
         $this->audit('site.deleted', "Suppression de l’implantation « {$site->name} »", $site);
 

@@ -28,8 +28,7 @@ class AdminSecurity
             return redirect()->route('admin.login')->withErrors(['email' => 'Votre compte est désactivé.']);
         }
 
-        if (config('security.require_2fa_for_admins')
-            && $user->isAtLeast(Role::Admin)
+        if ($this->requiresTwoFactor($user)
             && ! $user->hasTwoFactorEnabled()
             && ! $request->routeIs('admin.profile.*', 'admin.logout')) {
             return redirect()->route('admin.profile.edit')
@@ -42,5 +41,16 @@ class AdminSecurity
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
         return $response;
+    }
+
+    /** Rôles soumis à la double authentification : réglage CMS › Sécurité, sinon configuration. */
+    private function requiresTwoFactor(\App\Models\User $user): bool
+    {
+        $stored = \App\Support\Settings::stored('require_2fa_roles');
+        if ($stored !== null) {
+            return in_array($user->role->value, json_decode($stored, true) ?: [], true);
+        }
+
+        return config('security.require_2fa_for_admins') && $user->isAtLeast(Role::Admin);
     }
 }

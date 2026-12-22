@@ -6,7 +6,7 @@
                 @if ($section->displayLead())<p class="lead mt-3">{{ $section->displayLead() }}</p>@endif
             </div>
             <div class="flex flex-wrap gap-3">
-                <a href="{{ route('appointments.create') }}" class="btn btn-primary"><x-icon name="calendar-check" /> Demander un rendez-vous</a>
+                @module('appointments')<a href="{{ route('appointments.create') }}" class="btn btn-primary"><x-icon name="calendar-check" /> Demander un rendez-vous</a>@endmodule
                 @foreach ($sites as $site)
                     @if ($site->primaryPhone())
                         <a href="{{ tel_link($site->primaryPhone()) }}" class="btn btn-secondary"><x-icon name="phone" /> {{ $site->city }}</a>

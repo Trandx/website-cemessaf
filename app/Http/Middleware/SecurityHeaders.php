@@ -42,37 +42,6 @@ class SecurityHeaders
 
     private function policy(string $nonce): string
     {
-        $self = "'self'";
-        $script = [$self, "'nonce-{$nonce}'"];
-        $style = [$self, "'nonce-{$nonce}'"];
-        $connect = [$self];
-
-        // Serveur de développement Vite (rechargement à chaud) uniquement en local.
-        if (app()->isLocal() && Vite::isRunningHot()) {
-            $hot = rtrim((string) file_get_contents(public_path('hot')));
-            $ws = preg_replace('#^http#', 'ws', $hot);
-            array_push($script, $hot);
-            array_push($style, $hot, "'unsafe-inline'");
-            array_push($connect, $hot, $ws);
-        }
-
-        $directives = [
-            'default-src' => [$self],
-            'script-src' => $script,
-            'style-src' => $style,
-            'img-src' => array_merge([$self, 'data:', 'blob:'], config('security.csp.img', [])),
-            'font-src' => [$self],
-            'connect-src' => $connect,
-            'frame-src' => array_merge([$self], config('security.csp.frame', [])), // 'self' : aperçu du thème dans l'administration
-            'media-src' => [$self],
-            'object-src' => ["'none'"],
-            'base-uri' => [$self],
-            'form-action' => [$self],
-            'frame-ancestors' => [$self],
-        ];
-
-        $policy = collect($directives)->map(fn ($v, $k) => $k.' '.implode(' ', $v))->implode('; ');
-
-        return app()->isProduction() ? $policy.'; upgrade-insecure-requests' : $policy;
+        return \App\Support\ContentSecurityPolicy::build($nonce);
     }
 }

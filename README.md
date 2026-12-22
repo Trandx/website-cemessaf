@@ -9,24 +9,32 @@ Application **Laravel 12** complète :
   - page d’accueil composée depuis le CMS : sections choisies, ordonnées par glisser-déposer, blocs de texte libres ;
   - contenus avec statuts Brouillon, Programmé, Publié et Archivé ;
   - événements diffusés automatiquement sur **Facebook, Instagram, LinkedIn, Telegram, X, WhatsApp et YouTube** ;
-  - personnalisation du site (logos, couleurs, typographie) avec aperçu en direct, sans redéploiement ;
-  - profils de contact, rendez-vous, notifications, permissions par rôle ;
+  - **apparence** (couleurs, modes clair, sombre ou automatique, typographie) avec aperçu en direct, séparée de l’**identité visuelle** (logos, favicon, nom, slogan, ressources) ;
+  - **menus** du site modifiables, **médiathèque** centralisée (dossiers, métadonnées, réutilisation), espaces de stockage **public et privé** (serveur ou **RustFS / S3**, même serveur possible), permissions IAM minimales, migration vérifiée ;
+  - textes éditoriaux en **Markdown** (aperçu, rendu assaini) ;
+  - administration organisée en deux espaces, **Site web** et **CMS** ;
+  - enregistrements et navigation **sans rechargement** ;
+  - profils de contact, rendez-vous, notifications, permissions par rôle, modules activables, maintenance ;
   - interface compacte (section 18 du cahier des charges).
 
 **Guides :**
 
 - [`docs/ADMINISTRATION.md`](docs/ADMINISTRATION.md) : utilisation du back-office ;
 - [`docs/TECHNIQUE.md`](docs/TECHNIQUE.md) : architecture des modules Web-X ;
-- [`docs/DEPLOIEMENT.md`](docs/DEPLOIEMENT.md) : worker, planificateur, webhooks, versions d’API.
+- [`docs/DEPLOIEMENT.md`](docs/DEPLOIEMENT.md) : worker, planificateur, webhooks, versions d’API ;
+- [`docs/STOCKAGE.md`](docs/STOCKAGE.md) : espaces public et privé, RustFS / S3, permissions IAM, médiathèque, migration des fichiers ;
+- [`docs/COMPATIBILITE-PHP.md`](docs/COMPATIBILITE-PHP.md) : audit PHP 8.4 / 8.5 ;
+- [`docs/EVALUATION-VUE.md`](docs/EVALUATION-VUE.md) : évaluation de Vue.js et choix retenu.
 
 | Brique | Choix |
 | --- | --- |
-| Back-end | Laravel 12 (PHP 8.2+) |
-| Front-end | Blade, JavaScript natif (modules ES), Vite 7 |
+| Back-end | Laravel 12 (PHP 8.3+, compatible 8.4 et 8.5) |
+| Front-end | Blade, JavaScript natif (modules ES) avec navigation dynamique ; Vue 3 pour la médiathèque seulement (chargé à la demande) ; Vite 7 |
 | CSS | Tailwind CSS 4, thème centralisé dans `resources/css/theme.css` |
 | Icônes | Lucide (SVG en ligne, rendu côté serveur) |
 | Base de données | PostgreSQL 14+ (recommandé) ou MySQL 8 / MariaDB 10.6+ |
-| Médias | Stockage Laravel, images ré-encodées en WebP (3 tailles) |
+| Médias | Filesystems Laravel : disque local ou stockage objet compatible S3 (RustFS), images ré-encodées en WebP (3 tailles), médiathèque indexée |
+| Contenus éditoriaux | Markdown (League CommonMark + GFM), HTML assaini par liste blanche |
 | Polices | Site : Atkinson Hyperlegible Next ; Web-X : Manrope. Toutes auto-hébergées |
 | Files d’attente | Laravel Queue (base de données ou Redis) : diffusions sociales et notifications |
 | Intégrations | Graph API Meta, LinkedIn Posts API, Telegram Bot API, X API v2, WhatsApp Cloud API, YouTube Data API v3 |
@@ -57,7 +65,7 @@ Documents complémentaires : [`docs/ADMINISTRATION.md`](docs/ADMINISTRATION.md),
 
 ## 1. Prérequis
 
-- **PHP 8.2 ou plus** (8.3 recommandé), avec les extensions : `pdo_pgsql` (ou `pdo_mysql`), `gd` (avec WebP), `intl`, `mbstring`, `fileinfo`, `exif`, `openssl`, `tokenizer`, `xml`, `ctype`, `bcmath` (facultative).
+- **PHP 8.3 ou plus** (testé sur 8.3, 8.4 et 8.5), avec les extensions : `pdo_pgsql` (ou `pdo_mysql`), `gd` (avec WebP), `intl`, `mbstring`, `fileinfo`, `exif`, `openssl`, `tokenizer`, `xml`, `ctype`, `bcmath` (facultative).
 - **Composer 2**
 - **Node.js 20 ou plus** et **npm** (uniquement pour compiler les ressources CSS/JS).
 - **PostgreSQL 14+** ou **MySQL 8 / MariaDB 10.6+**
@@ -191,7 +199,7 @@ Les e-mails sont écrits dans `storage/logs/laravel-*.log` (`MAIL_MAILER=log`).
 ## 8. Tests
 
 ```bash
-php artisan test                    # 153 tests, 698 assertions (SQLite en mémoire par défaut)
+php artisan test                    # 208 tests, 1 056 assertions (SQLite en mémoire par défaut ; 4 tests S3 ignorés sans serveur de test : bash tests/s3/tester.sh)
 ```
 
 Pour exécuter la suite sur PostgreSQL ou MySQL :
@@ -210,6 +218,7 @@ DB_CONNECTION=pgsql DB_DATABASE=cemessaf_test DB_USERNAME=… DB_PASSWORD=… ph
 | `tests/Feature/Admin/ContentManagementTest.php` | CRUD des pages, actualités, événements, services, activités, vidéos, carrousels, albums et photos, implantations, paramètres ; documents ; aperçu Markdown |
 | `tests/Feature/Admin/UploadSecurityTest.php` | fichiers PHP déguisés, SVG, poids maximal, noms aléatoires, documents privés, non-exécution dans le dossier de stockage public |
 | `tests/Unit/*` | extraction des identifiants YouTube, TOTP (vecteur de référence RFC 6238, anti-rejeu), Markdown sécurisé |
+| `tests/Feature/Cms/*` | stockage public/privé (connexions partagées, préfixes séparés, champs facultatifs, enregistrement après diagnostic, URL signées, clés chiffrées), migration (simulation sans écriture, répertoires créés, intégrité, reprise) ; `bash tests/s3/tester.sh` : intégration S3 avec IAM minimal, médiathèque, menus, modules, maintenance, CSP, réponses des formulaires dynamiques (`S3_TEST_ENDPOINT=… php artisan test` pour un vrai serveur S3) |
 | `tests/Feature/Webx/*` | modules Web-X : composition de la page d’accueil, connecteurs des 7 plateformes, diffusion et statuts, sécurité des identifiants et webhooks, thème et splash, rendez-vous, cycle de vie des contenus, paramètres, permissions et notifications (détail dans `docs/TECHNIQUE.md`) |
 
 **Tests navigateur** (responsive, menu mobile, carrousel, visionneuse, lecteur YouTube, absence de violation CSP) :
@@ -218,6 +227,7 @@ DB_CONNECTION=pgsql DB_DATABASE=cemessaf_test DB_USERNAME=… DB_PASSWORD=… ph
 pip install playwright && python -m playwright install chromium
 php artisan serve &
 python tests/e2e/smoke.py http://127.0.0.1:8000
+python tests/e2e/modernisation.py http://127.0.0.1:8000 admin@… 'mot de passe'   # navigation et formulaires dynamiques, menus, médiathèque
 python tests/e2e/webx.py http://127.0.0.1:8000 admin@exemple.cm 'mot de passe'   # splash, rendez-vous, aperçu du thème, administration compacte
 ```
 
@@ -302,7 +312,7 @@ Les composants n’emploient **que** les jetons du thème. La palette par défau
 
 Le fichier prévoit aussi :
 
-- un **mode sombre** complet, prêt à l’emploi (`<html data-theme="dark">`) ;
+- un **mode sombre** complet (`<html data-theme="dark">`), activable sans code dans **Site web › Apparence** (clair, sombre ou automatique) ;
 - des **variantes de couleurs** (`<html data-palette="ocean">`, à dupliquer) ;
 - l’ajout de nouveaux jetons, présenté dans **[`docs/THEME.md`](docs/THEME.md)**, avec la correspondance complète entre jetons et classes Tailwind.
 
@@ -314,21 +324,27 @@ Le fichier prévoit aussi :
 
 ```
 app/
-├── Console/Commands/        webx:create-admin, cemessaf:backup, content:publish-scheduled, social:refresh-tokens
+├── Console/Commands/        webx:create-admin, cemessaf:backup, content:publish-scheduled, social:refresh-tokens,
+│                            storage:migrate (local → RustFS/S3), media:sync (indexation de la médiathèque)
 ├── Enums/                   Role (4 niveaux), ContentStatus
 ├── Http/
 │   ├── Controllers/         contrôleurs publics (un par rubrique)
 │   │   ├── Admin/           CRUD du back-office (+ Concerns/HandlesContent : statut, images, documents, audit)
+│   │   │   ├── Site/        Identité visuelle, Navigation (menus)
+│   │   │   └── Cms/         Stockage, Médiathèque (API JSON), Système, Extensions
 │   │   └── Auth/            connexion, double authentification, réinitialisation du mot de passe
-│   ├── Middleware/          SecurityHeaders (CSP + nonce), AdminSecurity, TrustProxies
+│   ├── Middleware/          SecurityHeaders (CSP + nonce), AdminSecurity, AjaxResponses, PublicMaintenance,
+│   │                        EnsureModuleEnabled, TrustProxies
 │   └── Requests/            validation côté serveur (ContactRequest, Admin/*Request)
 ├── Models/                  Site, Page, Service, Post, Category, Album, Photo, Video, Slide, Document,
 │   │                        ContactMessage, AuditLog, Setting, User
 │   └── Concerns/            HasPublication (brouillon/publié/programmé), HasSlug, RendersMarkdown
 ├── Notifications/           e-mails : nouveau message de contact, réinitialisation du mot de passe
 ├── Policies/                ContentPolicy, UserPolicy
-├── Services/                MediaService (images/documents), AuditLogger, TwoFactorService (TOTP)
-├── Support/                 Markdown (rendu sûr), Media (URL/srcset), Seo (meta + JSON-LD), Settings, YouTube
+├── Services/                MediaService (images/documents), MediaUsage, Storage/StorageManager, IdentityService,
+│                            ThemeService, MenuService, AuditLogger, TwoFactorService (TOTP)
+├── Support/                 Markdown + HtmlSanitizer (rendu sûr), ContentSecurityPolicy, AdminNavigation,
+│                            SettingsSections, Modules, Media (URL/srcset), Seo (meta + JSON-LD), Settings, YouTube
 └── View/Components/Icon.php icône Lucide côté serveur
 
 resources/
@@ -337,6 +353,8 @@ resources/
 ├── icons/                   icônes Lucide utilisées (icons.json + SVG)
 ├── js/app.js, js/modules/   navigation, carrousel, YouTube différé, visionneuse, partage
 ├── js/admin.js              éditeur Markdown, aperçus, QR code 2FA, confirmations
+├── js/admin/ajax.js         formulaires et navigation sans rechargement (amélioration progressive)
+├── js/media/                médiathèque : îlot Vue 3 chargé à la demande
 └── views/
     ├── components/          layouts (public, admin, auth), carrousel, lecteur vidéo, cartes, formulaires admin…
     ├── public/              pages du site

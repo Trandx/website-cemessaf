@@ -163,8 +163,12 @@ class ContentManagementTest extends TestCase
 
     public function test_settings_update(): void
     {
-        $this->put(route('admin.settings.update'), ['site_name' => 'CEMESSAF', 'site_full_name' => 'Centre Médical Spécialisé Sans Frontières', 'tagline' => 'Nouveau slogan', 'youtube_channel_url' => 'https://www.youtube.com/@cemessaf'])->assertRedirect();
+        $general = ['site_name' => 'CEMESSAF', 'site_locale' => 'fr', 'site_timezone' => 'Africa/Douala', 'youtube_channel_url' => 'https://www.youtube.com/@cemessaf'];
+        $this->put(route('admin.site.settings.update', 'general'), $general)->assertRedirect(route('admin.site.settings', 'general'));
+        $this->put(route('admin.site.identity.update'), ['site_full_name' => 'Centre Médical Spécialisé Sans Frontières', 'tagline' => 'Nouveau slogan'])->assertSessionHasNoErrors();
         $this->get('/')->assertSee('Nouveau slogan');
-        $this->put(route('admin.settings.update'), ['site_name' => 'A', 'site_full_name' => 'B', 'youtube_channel_url' => 'https://evil.test'])->assertSessionHasErrors('youtube_channel_url');
+        $this->put(route('admin.site.settings.update', 'general'), ['youtube_channel_url' => 'https://evil.test'] + $general)->assertSessionHasErrors('youtube_channel_url');
+        // L'ancienne adresse des paramètres mène à Site web › Général.
+        $this->get(route('admin.settings.edit'))->assertRedirect('/admin/site/parametres/general');
     }
 }

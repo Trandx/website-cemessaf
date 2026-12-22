@@ -3,14 +3,14 @@
     <div class="container-site grid grid-cols-1 gap-8 py-10 md:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_0.8fr]">
         <div>
             <div class="flex items-center gap-3">
-                @php $themeSvc = app(\App\Services\ThemeService::class); @endphp
-                <img src="{{ $themeSvc->logoUrl($currentTheme ?? null, 'dark') ?? $themeSvc->logoUrl($currentTheme ?? null, 'main') ?? asset('images/logo-cemessaf.svg') }}" alt="" height="48" class="h-12 w-auto max-w-44 object-contain">
+                <img src="{{ $identity->logoUrl('dark') ?? $identity->logoUrl('main') ?? asset('images/logo-cemessaf.svg') }}" alt="" height="48" class="h-12 w-auto max-w-44 object-contain">
                 <div>
                     <p class="text-xl font-extrabold text-white">{{ $settings['site_name'] }}</p>
                     <p class="text-sm text-on-inverse-muted">{{ $settings['site_full_name'] }}</p>
                 </div>
             </div>
-            <p class="mt-4 font-secondary text-lg text-white">{{ fr_typo('« '.$settings['tagline'].' »') }}</p>
+            @if ($settings['tagline'])<p class="mt-4 font-secondary text-lg text-white">{{ fr_typo('« '.$settings['tagline'].' »') }}</p>@endif
+            @if ($settings['site_description'] ?? null)<p class="mt-2 text-sm text-on-inverse-muted">{{ $settings['site_description'] }}</p>@endif
             <p class="mt-3 text-sm text-on-inverse-muted">Ophtalmologie et soins bucco-dentaires à Yaoundé et à Douala. {{ $settings['appointment_note'] }}</p>
             <div class="duochrome mt-4 max-w-40" aria-hidden="true"></div>
         </div>
@@ -37,12 +37,8 @@
         <nav aria-label="Liens du pied de page">
             <h3 class="text-lg text-white">Le site</h3>
             <ul class="mt-4 space-y-2 text-sm">
-                @foreach ([
-                    'Le CEMESSAF' => route('institution.index'), 'Services' => route('services.index'), 'Nos centres' => route('sites.index'),
-                    'Actualités' => route('news.index'), 'Événements' => route('events.index'), 'Galerie' => route('gallery.index'),
-                    'Vidéos' => route('videos.index'), 'Contact' => route('contact'),
-                ] as $label => $url)
-                    <li><a href="{{ $url }}" class="text-on-inverse-muted no-underline hover:text-white hover:underline">{{ $label }}</a></li>
+                @foreach (app(\App\Services\MenuService::class)->tree('footer') as $link)
+                    <li><a href="{{ $link['url'] }}" class="text-on-inverse-muted no-underline hover:text-white hover:underline" @if($link['new_tab']) target="_blank" rel="noopener" @endif>{{ $link['label'] }}</a></li>
                 @endforeach
                 @if ($settings['youtube_channel_url'] ?? null)
                     <li><a href="{{ $settings['youtube_channel_url'] }}" class="inline-flex items-center gap-2 text-on-inverse-muted no-underline hover:text-white" rel="noopener noreferrer" target="_blank"><x-icon name="circle-play" class="[--icon-size:1rem]" /> Chaîne YouTube</a></li>

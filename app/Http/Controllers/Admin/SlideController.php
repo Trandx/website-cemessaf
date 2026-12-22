@@ -60,7 +60,7 @@ class SlideController extends Controller
     public function destroy(Slide $slide): RedirectResponse
     {
         $this->authorize('delete', $slide);
-        app(\App\Services\MediaService::class)->deleteImage($slide->image_path);
+        app(\App\Services\MediaService::class)->deleteImage($slide->image_path, $slide);
         $slide->delete();
         $this->audit('content.deleted', "Suppression de l’élément de carrousel « {$slide->title} »", $slide);
 

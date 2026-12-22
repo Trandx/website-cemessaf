@@ -18,7 +18,7 @@ final class SocialPayload
         public ?string $location = null,
         public ?string $customText = null,
         public ?string $imageUrl = null,      // JPEG public (Instagram, Facebook, Telegram)
-        public ?string $videoPath = null,     // fichier local (YouTube)
+        public ?string $videoPath = null,     // chemin sur le disque des médias (YouTube)
         public ?string $videoMime = null,
     ) {}
 
@@ -36,7 +36,7 @@ final class SocialPayload
             location: $post->event_location,
             customText: filled($customText) ? $customText : null,
             imageUrl: $image ? Media::socialJpegUrl($image) : null,
-            videoPath: $video?->absolutePath(),
+            videoPath: $video?->storagePath(),
             videoMime: $video?->mime_type,
         );
     }

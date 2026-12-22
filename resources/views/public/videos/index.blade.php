@@ -17,7 +17,7 @@
                         @if ($featured->is_featured)<span class="badge badge-primary"><x-icon name="star" /> À la une</span>@endif
                         <h2 id="featured-video" class="mt-3 text-h3">{{ $featured->title }}</h2>
                         <p class="meta mt-2">@if($featured->displayDate())Publiée le {{ $featured->displayDate()->translatedFormat('j F Y') }}@endif @if($featured->site), centre de {{ $featured->site->city }}@endif</p>
-                        @if ($featured->description)<p class="mt-4">{{ $featured->description }}</p>@endif
+                        @if ($featured->description)<p class="mt-4">{{ \App\Support\Markdown::excerpt($featured->description, 300) }}</p>@endif
                         <a href="{{ route('videos.show', $featured) }}" class="btn btn-secondary btn-sm mt-4">Ouvrir la page de la vidéo</a>
 
                         @if ($recent->count() > 1)

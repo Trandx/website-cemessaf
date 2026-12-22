@@ -25,7 +25,7 @@ class ServiceController extends Controller
 
         return view('admin.services.index', [
             'kind' => $kind,
-            'items' => Service::query()->ofKind($kind)->with('sites')->orderBy('sort_order')->orderBy('title')->paginate(25)->withQueryString(),
+            'items' => Service::query()->ofKind($kind)->with('sites')->orderBy('sort_order')->orderBy('title')->paginate(\App\Support\Settings::perPage())->withQueryString(),
         ]);
     }
 
@@ -75,7 +75,7 @@ class ServiceController extends Controller
     {
         $this->authorize('delete', $service);
         $this->deleteDocuments($service);
-        app(\App\Services\MediaService::class)->deleteImage($service->cover_path);
+        app(\App\Services\MediaService::class)->deleteImage($service->cover_path, $service);
         $service->delete();
         $this->audit('content.deleted', "Suppression de « {$service->title} »", $service);
 

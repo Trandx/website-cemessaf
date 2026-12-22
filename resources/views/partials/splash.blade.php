@@ -1,7 +1,6 @@
 @php
-    $themes = app(\App\Services\ThemeService::class);
-    $trace = $themes->traceSvg($currentTheme);
-    $logoUrl = $themes->logoUrl($currentTheme, 'main');
+    $trace = $identity->traceSvg();
+    $logoUrl = $identity->logoUrl('main');
     $initials = collect(preg_split('/[\s-]+/', $settings['site_name']))->filter()->map(fn ($w) => mb_substr($w, 0, 1))->take(2)->implode('');
 @endphp
 {{-- Écran de démarrage : logo de l'entreprise (tracé SVG, ou révélation d'une image), une fois par session --}}

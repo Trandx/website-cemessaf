@@ -22,6 +22,7 @@ class ServiceRequest extends ContentRequest
             'sites' => ['nullable', 'array'],
             'sites.*' => ['integer', Rule::exists(Site::class, 'id')],
             'cover' => self::imageRules(),
+            'cover_library' => ['nullable', 'integer'],
             'remove_cover' => ['nullable', 'boolean'],
         ] + $this->slugRules('services') + $this->publicationRules() + $this->seoRules() + $this->documentRules() + $this->contactRules();
     }

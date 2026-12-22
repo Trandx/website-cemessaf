@@ -39,6 +39,12 @@
                 <input id="f-gallery" type="file" name="gallery[]" multiple accept="image/jpeg,image/png,image/webp" class="field">
                 <p class="field-hint">JPEG, PNG ou WebP, 8 Mo max. Optimisées automatiquement.</p>
                 @error('gallery.*')<p class="field-error"><x-icon name="circle-alert" /> {{ $message }}</p>@enderror
+                @can('media.view')
+                    <div class="mt-2" data-gallery-picks>
+                        <button type="button" class="btn btn-secondary btn-sm" data-media-pick="gallery"><x-icon name="images" /> Ajouter depuis la médiathèque</button>
+                        <ul class="mt-2 grid grid-cols-4 gap-1.5" data-gallery-list aria-label="Images choisies dans la médiathèque"></ul>
+                    </div>
+                @endcan
             </div>
             @if ($videos)
                 <div>

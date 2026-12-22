@@ -14,7 +14,7 @@
                     @if ($video->site)<a href="{{ route('sites.show', $video->site) }}">Centre de {{ $video->site->city }}</a>@endif
                     <a href="{{ $video->watchUrl() }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 [--icon-size:0.9rem]">Voir sur YouTube <x-icon name="external-link" /></a>
                 </p>
-                @if ($video->description)<div class="prose-site mt-4">{!! nl2br(e($video->description)) !!}</div>@endif
+                @if ($video->description)<div class="prose-site mt-4">{!! \App\Support\Markdown::toHtml($video->description) !!}</div>@endif
 
                 <nav aria-label="Navigation entre les vidéos" class="mt-6 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
                     @if ($previous)

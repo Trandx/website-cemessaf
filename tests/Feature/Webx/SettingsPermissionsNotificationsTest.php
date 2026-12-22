@@ -19,10 +19,18 @@ class SettingsPermissionsNotificationsTest extends TestCase
 {
     use CreatesContactProfiles, CreatesIntegrations, RefreshDatabase;
 
-    public function test_settings_hub_lists_eight_sections_and_locks_unauthorized_ones(): void
+    public function test_settings_hub_has_site_and_cms_spaces_and_locks_unauthorized_ones(): void
     {
-        $html = $this->actingAs($this->user(Role::SuperAdmin))->get(route('admin.settings.hub'))->assertOk()->getContent();
+        $html = $this->actingAs($this->user(Role::SuperAdmin))->get(route('admin.settings.hub', ['espace' => 'site']))->assertOk()->getContent();
+        $this->assertSame(10, substr_count($html, 'class="card card-body flex flex-col gap-1.5'));
+        foreach (['Général', 'Apparence', 'Identité visuelle', 'SEO', 'Navigation', 'Médias', 'Intégrations', 'Sécurité'] as $label) {
+            $this->assertStringContainsString($label, $html);
+        }
+        $html = $this->actingAs($this->user(Role::SuperAdmin))->get(route('admin.settings.hub', ['espace' => 'cms']))->assertOk()->getContent();
         $this->assertSame(8, substr_count($html, 'class="card card-body flex flex-col gap-1.5'));
+        foreach (['Utilisateurs et rôles', 'Stockage', 'Médiathèque', 'Notifications', 'Système', 'Extensions et intégrations'] as $label) {
+            $this->assertStringContainsString($label, $html);
+        }
 
         $this->actingAs($this->user(Role::Editor))->get(route('admin.settings.hub'))->assertOk()->assertSee('Accès réservé');
     }

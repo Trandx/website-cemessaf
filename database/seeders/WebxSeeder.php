@@ -11,7 +11,6 @@ use App\Support\Permissions;
 use App\Support\Settings;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -30,18 +29,21 @@ class WebxSeeder extends Seeder
             Permissions::reset();
         }
 
-        // Thème publié (couleurs CEMESSAF + logo provisoire, assaini et animable).
+        // Thème publié (couleurs CEMESSAF).
         if (! Theme::query()->where('status', 'published')->exists()) {
+            Theme::create(['status' => 'published', 'tokens' => ThemeService::DEFAULTS, 'published_at' => now(), 'label' => 'Thème initial']);
+            app(ThemeService::class)->flush();
+        }
+
+        // Identité visuelle : logo provisoire du CEMESSAF, assaini et animable.
+        $identity = app(\App\Services\IdentityService::class);
+        if (! $identity->logo('main')) {
             $svg = file_get_contents(public_path('images/logo-cemessaf.svg'));
             $base = 'branding/'.Str::uuid();
-            Storage::disk('public')->put($base.'.svg', \App\Support\SvgSanitizer::sanitize($svg));
-            Storage::disk('public')->put($base.'-trace.svg', \App\Support\SvgSanitizer::sanitize($svg, true));
+            \App\Support\Media::disk()->put($base.'.svg', \App\Support\SvgSanitizer::sanitize($svg));
+            \App\Support\Media::disk()->put($base.'-trace.svg', \App\Support\SvgSanitizer::sanitize($svg, true));
             $logo = ['type' => 'svg', 'path' => $base.'.svg', 'trace' => $base.'-trace.svg'];
-            Theme::create([
-                'status' => 'published', 'tokens' => ThemeService::DEFAULTS, 'published_at' => now(), 'label' => 'Thème initial',
-                'logos' => ['main' => $logo, 'secondary' => $logo, 'favicon' => $logo],
-            ]);
-            app(ThemeService::class)->flush();
+            $identity->save(['main' => $logo, 'secondary' => $logo, 'favicon' => $logo]);
         }
 
         $sites = Site::query()->get()->keyBy('slug');

@@ -17,6 +17,7 @@ class PageRequest extends ContentRequest
             'body' => ['nullable', 'string', 'max:100000'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'cover' => self::imageRules(),
+            'cover_library' => ['nullable', 'integer'],
             'remove_cover' => ['nullable', 'boolean'],
         ] + $this->slugRules('pages') + $this->publicationRules() + $this->seoRules() + $this->documentRules() + $this->mediaRules() + $this->contactRules();
     }

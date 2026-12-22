@@ -21,7 +21,7 @@ class AuditLogController extends Controller
             ->when($filter === 'contenus', fn ($q) => $q->where('action', 'like', 'content.%'))
             ->when($request->integer('utilisateur'), fn ($q, $id) => $q->where('user_id', $id))
             ->latest('created_at')->latest('id')
-            ->paginate(30)->withQueryString();
+            ->paginate(\App\Support\Settings::perPage())->withQueryString();
 
         return view('admin.audit.index', [
             'logs' => $logs,

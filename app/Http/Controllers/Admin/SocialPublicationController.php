@@ -28,7 +28,7 @@ class SocialPublicationController extends Controller
                 ->when($status, fn ($q) => $q->where('status', $status))
                 ->when($request->filled('plateforme'), fn ($q) => $q->where('platform', $request->query('plateforme')))
                 ->when($request->integer('evenement'), fn ($q, $id) => $q->where('post_id', $id))
-                ->latest('updated_at')->latest('id')->paginate(30)->withQueryString(),
+                ->latest('updated_at')->latest('id')->paginate(\App\Support\Settings::perPage())->withQueryString(),
             'status' => $status,
             'counts' => SocialPublication::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
             'platforms' => SocialPublication::query()->distinct()->orderBy('platform')->pluck('platform'),

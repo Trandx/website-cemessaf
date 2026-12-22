@@ -21,6 +21,7 @@ class VideoRequest extends ContentRequest
             'is_featured' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'poster' => self::imageRules(),
+            'poster_library' => ['nullable', 'integer'],
             'remove_poster' => ['nullable', 'boolean'],
         ] + $this->slugRules('videos') + $this->publicationRules();
     }

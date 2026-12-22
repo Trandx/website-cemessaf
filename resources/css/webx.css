@@ -9,6 +9,7 @@
     --wx-amber: #ffb020;
     --wx-amber-deep: #f08a00;
     --wx-ink: #15122b;
+    --wx-ink-raised: #1f1b39;
 
     --brand-primary: var(--wx-violet);
     --brand-on-primary: #ffffff;
@@ -78,4 +79,3 @@
 
 /* ---- Interface d'administration : surfaces Web-X ------------------------ */
 .wx .wx-sidebar { background: var(--wx-ink); }
-.wx .admin-nav-link[aria-current="page"] { box-shadow: inset 2px 0 0 var(--wx-amber); }

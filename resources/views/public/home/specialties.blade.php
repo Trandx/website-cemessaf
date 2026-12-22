@@ -30,7 +30,7 @@
                 <ul class="mt-6 grid gap-4 md:grid-cols-2">
                     @foreach ($services->where('is_featured', false) as $service)
                         <li class="card card-link flex items-center gap-4 p-5">
-                            <span class="grid size-11 shrink-0 place-items-center rounded-full bg-secondary-soft text-secondary"><x-icon :name="$service->icon ?: 'stethoscope'" /></span>
+                            <span class="grid size-11 shrink-0 place-items-center rounded-full bg-secondary-soft text-primary"><x-icon :name="$service->icon ?: 'stethoscope'" /></span>
                             <div>
                                 <a href="{{ $service->publicUrl() }}" class="stretched font-bold text-strong no-underline">{{ $service->title }}</a>
                                 <p class="text-sm text-subtle">{{ $service->summary }}</p>

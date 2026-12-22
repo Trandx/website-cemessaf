@@ -47,7 +47,7 @@ class AppointmentController extends Controller
                     $q->where(fn ($w) => $w->whereLike('name', $term)->orWhereLike('email', $term)->orWhereLike('phone', $term)->orWhereLike('reference', $term));
                 })
                 ->orderByRaw("CASE status WHEN 'pending' THEN 0 WHEN 'rescheduled' THEN 1 WHEN 'confirmed' THEN 2 ELSE 3 END")
-                ->orderBy('preferred_date')->paginate(25)->withQueryString(),
+                ->orderBy('preferred_date')->paginate(\App\Support\Settings::perPage())->withQueryString(),
             'status' => $status,
             'counts' => Appointment::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
             'profiles' => ContactProfile::query()->where('use_for_appointments', true)->orderBy('sort_order')->get(),

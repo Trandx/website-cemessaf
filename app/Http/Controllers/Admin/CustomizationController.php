@@ -10,11 +10,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use InvalidArgumentException;
 
 /**
- * Paramètres › Personnalisation du site : logos, couleurs, typographie et
- * apparence. Flux : brouillon → aperçu (en direct et en navigation) → publication.
+ * Site web › Apparence : thème du site (palette, modes clair/sombre, typographie,
+ * composants). Les logos et l'identité sont dans Site web › Identité visuelle. Flux : brouillon → aperçu (en direct et en navigation) → publication.
  * Versions précédentes conservées et restaurables ; retour au thème par défaut.
  */
 class CustomizationController extends Controller
@@ -43,10 +42,11 @@ class CustomizationController extends Controller
     {
         $this->authorize('theme.manage');
         $rules = [];
-        foreach (array_keys(ThemeService::COLORS) as $key) {
+        foreach (array_keys(ThemeService::COLORS + ThemeService::DARK_COLORS) as $key) {
             $rules[$key] = ['required', 'regex:/^#[0-9a-fA-F]{6}$/'];
         }
         $rules += [
+            'color_scheme' => ['required', Rule::in(array_keys(ThemeService::SCHEMES))],
             'font_body' => ['required', Rule::in(array_keys(ThemeService::FONTS))],
             'font_heading' => ['required', Rule::in(array_keys(ThemeService::FONTS))],
             'radius' => ['required', Rule::in(array_keys(ThemeService::RADII))],
@@ -54,7 +54,7 @@ class CustomizationController extends Controller
             'card_style' => ['required', Rule::in(array_keys(ThemeService::CARD_STYLES))],
             'density' => ['required', Rule::in(array_keys(ThemeService::DENSITIES))],
         ];
-        $data = $request->validate($rules, ['regex' => 'Couleur invalide (format #RRGGBB).'], ThemeService::COLORS);
+        $data = $request->validate($rules, ['regex' => 'Couleur invalide (format #RRGGBB).'], ThemeService::COLORS + array_map(fn ($l) => $l.' (mode sombre)', ThemeService::DARK_COLORS));
 
         $draft = $this->themes->draft();
         $draft->update(['tokens' => $this->themes->validate($data)]);
@@ -67,32 +67,6 @@ class CustomizationController extends Controller
         return back()->with('success', 'Brouillon enregistré. Prévisualisez-le, puis publiez-le pour l’appliquer au site.');
     }
 
-    public function logo(Request $request): RedirectResponse
-    {
-        $this->authorize('theme.manage');
-        $data = $request->validate([
-            'slot' => ['required', Rule::in(array_keys(ThemeService::LOGO_SLOTS))],
-            'logo' => ['required', 'file', 'max:'.config('security.uploads.logo_max_kb'), 'mimes:svg,png,jpg,jpeg,webp'],
-        ], [], ['logo' => 'logo']);
-
-        try {
-            $this->themes->storeLogo($this->themes->draft(), $data['slot'], $request->file('logo'));
-        } catch (InvalidArgumentException $e) {
-            return back()->withErrors(['logo' => $e->getMessage()]);
-        }
-        $this->audit('theme.logo_uploaded', 'Nouveau logo ('.ThemeService::LOGO_SLOTS[$data['slot']].') dans le brouillon', null);
-
-        return back()->with('success', ThemeService::LOGO_SLOTS[$data['slot']].' ajouté au brouillon. Publiez pour l’afficher sur le site.');
-    }
-
-    public function removeLogo(string $slot): RedirectResponse
-    {
-        $this->authorize('theme.manage');
-        $this->themes->removeLogo($this->themes->draft(), $slot);
-
-        return back()->with('success', ThemeService::LOGO_SLOTS[$slot].' retiré du brouillon.');
-    }
-
     public function publish(): RedirectResponse
     {
         $this->authorize('theme.manage');
@@ -100,7 +74,7 @@ class CustomizationController extends Controller
         request()->session()->forget('theme_preview');
         $this->audit('theme.published', 'Publication du thème du site', $theme);
 
-        return redirect()->route('admin.customization.edit')->with('success', 'Thème publié : le site public utilise désormais ces couleurs et logos.');
+        return redirect()->route('admin.customization.edit')->with('success', 'Thème publié : le site public utilise désormais ces couleurs et ce style.');
     }
 
     public function reset(Request $request): RedirectResponse
@@ -132,7 +106,12 @@ class CustomizationController extends Controller
         $this->authorize('theme.manage');
         $tokens = $this->themes->validate((array) $request->input('tokens', []));
 
-        return response()->json(['vars' => $this->themes->cssVariables($tokens), 'warnings' => $this->themes->contrastWarnings($tokens)]);
+        return response()->json([
+            'vars' => $this->themes->cssVariables($tokens),
+            'dark' => $this->themes->darkVariables($tokens),
+            'scheme' => $tokens['color_scheme'] ?? 'light',
+            'warnings' => $this->themes->contrastWarnings($tokens),
+        ]);
     }
 
     /** Active l'aperçu du brouillon sur le site public (session de l'administrateur). */
@@ -148,6 +127,6 @@ class CustomizationController extends Controller
     {
         $published = $this->themes->published();
 
-        return ! $published || $this->themes->tokens($draft) != $this->themes->tokens($published) || ($draft->logos ?? []) != ($published->logos ?? []);
+        return ! $published || $this->themes->tokens($draft) != $this->themes->tokens($published);
     }
 }

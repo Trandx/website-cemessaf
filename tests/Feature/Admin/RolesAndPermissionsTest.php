@@ -57,8 +57,12 @@ class RolesAndPermissionsTest extends TestCase
     {
         $editor = $this->user(Role::Editor);
         $this->actingAs($editor);
-        foreach (['admin.users.index', 'admin.settings.edit', 'admin.audit.index', 'admin.sites.create'] as $route) {
+        foreach (['admin.users.index', 'admin.audit.index', 'admin.sites.create', 'admin.site.identity.edit', 'admin.cms.system', 'admin.cms.storage.index'] as $route) {
             $this->get(route($route))->assertForbidden();
+        }
+        foreach (['general', 'seo', 'security'] as $section) {
+            $this->get(route('admin.site.settings', $section))->assertForbidden();
+            $this->get(route('admin.cms.settings', 'general'))->assertForbidden();
         }
         $this->put(route('admin.sites.update', Site::factory()->create()), ['name' => 'x'])->assertForbidden();
 
@@ -100,8 +104,14 @@ class RolesAndPermissionsTest extends TestCase
     public function test_super_admin_has_full_access(): void
     {
         $this->actingAs($this->user(Role::SuperAdmin));
-        foreach (['admin.users.index', 'admin.settings.edit', 'admin.audit.index', 'admin.sites.create', 'admin.messages.index', 'admin.slides.create'] as $route) {
+        foreach (['admin.users.index', 'admin.audit.index', 'admin.sites.create', 'admin.messages.index', 'admin.slides.create',
+            'admin.site.identity.edit', 'admin.site.navigation.edit', 'admin.cms.system', 'admin.cms.extensions', 'admin.cms.storage.index', 'admin.cms.media.index'] as $route) {
             $this->get(route($route))->assertOk();
+        }
+        foreach (\App\Support\SettingsSections::all() as $space => $sections) {
+            foreach (array_keys($sections) as $section) {
+                $this->get(route("admin.{$space}.settings", $section))->assertOk();
+            }
         }
     }
 

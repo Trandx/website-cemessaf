@@ -29,10 +29,11 @@ final class Seo
     public function fullTitle(): string
     {
         $site = Settings::get('site_name', 'CEMESSAF');
+        $sep = ' '.(Settings::get('seo_title_separator') ?: '|').' ';
 
         return $this->title
-            ? "{$this->title} | {$site}"
-            : $site.' | '.Settings::get('site_full_name');
+            ? $this->title.$sep.$site
+            : $site.$sep.Settings::get('site_full_name');
     }
 
     public function metaDescription(): string
@@ -47,7 +48,7 @@ final class Seo
 
     public function imageUrl(): string
     {
-        return $this->image ?? asset('images/og-default.png');
+        return $this->image ?? app(\App\Services\IdentityService::class)->logoUrl('share') ?? asset('images/og-default.png');
     }
 
     public function jsonLdScript(): string
@@ -69,9 +70,9 @@ final class Seo
             'name' => Settings::get('site_full_name'),
             'alternateName' => Settings::get('site_name'),
             'url' => url('/'),
-            'logo' => asset('images/logo-cemessaf.svg'),
+            'logo' => app(\App\Services\IdentityService::class)->logoUrl('main') ?? asset('images/logo-cemessaf.svg'),
             'slogan' => Settings::get('tagline'),
-        ];
+        ] + array_filter(['description' => Settings::get('site_description')]);
     }
 
     /** @return array<string, mixed> */

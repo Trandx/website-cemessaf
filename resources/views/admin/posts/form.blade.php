@@ -20,7 +20,7 @@
                             <x-admin.input name="event_starts_at" type="datetime-local" label="Début" :value="$post->event_starts_at?->format('Y-m-d\TH:i')" required />
                             <x-admin.input name="event_ends_at" type="datetime-local" label="Fin" :value="$post->event_ends_at?->format('Y-m-d\TH:i')" />
                             <x-admin.input name="event_location" label="Lieu" :value="$post->event_location" class="sm:col-span-2" maxlength="180" />
-                            <x-admin.textarea name="event_participation" label="Modalités de participation" :value="$post->event_participation" rows="3" class="sm:col-span-2" maxlength="5000" hint="Entrée libre, inscription obligatoire, public concerné, documents à apporter… (Markdown accepté)." />
+                            <x-admin.markdown name="event_participation" label="Modalités de participation" :value="$post->event_participation" rows="4" class="sm:col-span-2" maxlength="5000" hint="Entrée libre, inscription obligatoire, public concerné, documents à apporter… Mise en forme Markdown." />
                             <x-admin.input name="event_registration_url" type="url" label="Lien d’inscription (facultatif)" :value="$post->event_registration_url" class="sm:col-span-2" />
                         </div>
                     </div>

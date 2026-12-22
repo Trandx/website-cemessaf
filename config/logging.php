@@ -105,6 +105,16 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Migrations et opérations de stockage (storage:migrate, tests de disques).
+        'storage' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/storage.log'),
+            'level' => 'info',
+            'days' => 90,
+            'tap' => [App\Logging\RedactSecrets::class],
+            'replace_placeholders' => true,
+        ],
+
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),

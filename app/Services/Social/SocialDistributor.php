@@ -25,6 +25,9 @@ class SocialDistributor
      */
     public function schedule(Post $post, array $integrationIds, array $messages = []): void
     {
+        if (! \App\Support\Modules::enabled('social')) {
+            return;
+        }
         DB::transaction(function () use ($post, $integrationIds, $messages) {
             $integrations = SocialIntegration::query()->whereIn('id', $integrationIds)->where('is_active', true)->get();
 
@@ -53,7 +56,7 @@ class SocialDistributor
     /** Déclenche les diffusions en attente d'un événement publié (idempotent). */
     public function dispatchPending(Post $post): int
     {
-        if (! $post->isPublished()) {
+        if (! $post->isPublished() || ! \App\Support\Modules::enabled('social')) {
             return 0;
         }
         $count = 0;

@@ -1,16 +1,21 @@
-<x-layouts.admin title="Paramètres" subtitle="Configuration du site et du CMS, par section.">
+<x-layouts.admin title="Paramètres" :subtitle="$spaces[$space]['description']">
+    <nav class="tabs mb-3 w-fit" aria-label="Espaces de paramètres">
+        @foreach ($spaces as $key => $s)
+            <a href="{{ route('admin.settings.hub', ['espace' => $key]) }}" class="tab" @if($space === $key) aria-current="page" @endif><x-icon :name="$s['icon']" /> {{ $key === 'site' ? 'Paramètres du site web' : 'Paramètres du CMS' }}</a>
+        @endforeach
+    </nav>
     <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-        @foreach ($sections as [$label, $description, $icon, $url, $permission, $allowed])
-            @if ($allowed)
-                <a href="{{ $url }}" class="card card-body flex flex-col gap-1.5 no-underline transition-colors hover:border-primary">
-                    <span class="grid size-8 place-items-center rounded-md bg-primary-soft text-primary"><x-icon :name="$icon" /></span>
-                    <span class="font-semibold text-strong">{{ $label }}</span>
-                    <span class="text-xs text-subtle">{{ $description }}</span>
+        @foreach ($entries as $entry)
+            @if ($entry['allowed'])
+                <a href="{{ $entry['url'] }}" class="card card-body flex flex-col gap-1.5 no-underline transition-colors hover:border-primary">
+                    <span class="grid size-8 place-items-center rounded-md bg-primary-soft text-primary"><x-icon :name="$entry['icon']" /></span>
+                    <span class="font-semibold text-strong">{{ $entry['label'] }}</span>
+                    <span class="text-xs text-subtle">{{ $entry['description'] }}</span>
                 </a>
             @else
                 <div class="card card-body flex flex-col gap-1.5 opacity-60" aria-disabled="true">
                     <span class="grid size-8 place-items-center rounded-md bg-muted text-subtle"><x-icon name="lock" /></span>
-                    <span class="font-semibold text-strong">{{ $label }}</span>
+                    <span class="font-semibold text-strong">{{ $entry['label'] }}</span>
                     <span class="text-xs text-subtle">Accès réservé : contactez un administrateur.</span>
                 </div>
             @endif

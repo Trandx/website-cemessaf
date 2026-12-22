@@ -12,7 +12,7 @@
         <x-contact-profile :profile="$profile" :compact="true" />
     @endforeach
     <div class="flex flex-wrap gap-1.5 border-t border-line pt-3">
-        <a href="{{ route('appointments.create') }}" class="btn btn-primary btn-sm"><x-icon name="calendar-check" /> Rendez-vous</a>
+        @module('appointments')<a href="{{ route('appointments.create') }}" class="btn btn-primary btn-sm"><x-icon name="calendar-check" /> Rendez-vous</a>@endmodule
         <a href="{{ route('contact') }}" class="btn btn-ghost btn-sm">Nous écrire</a>
     </div>
 </div>

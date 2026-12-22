@@ -6,7 +6,14 @@
         <img id="{{ $id }}-preview" src="{{ \App\Support\Media::url($path, 'md') }}" alt="" class="aspect-[16/10] w-full object-cover" @unless($path) hidden @endunless>
         @unless ($path)<div class="grid aspect-[16/10] place-items-center text-subtle [--icon-size:2rem]" data-preview-empty><x-icon name="image" /></div>@endunless
     </div>
-    <label for="{{ $id }}" class="btn btn-secondary btn-sm mt-3 w-full cursor-pointer"><x-icon name="upload" /> {{ $path ? 'Remplacer l’image' : 'Choisir une image' }}</label>
+    <p class="mt-1 truncate text-xs text-subtle" data-media-label hidden></p>
+    <div class="mt-2 flex gap-1.5">
+        <label for="{{ $id }}" class="btn btn-secondary btn-sm flex-1 cursor-pointer"><x-icon name="upload" /> {{ $path ? 'Remplacer' : 'Téléverser' }}</label>
+        @can('media.view')
+            <button type="button" class="btn btn-secondary btn-sm flex-1" data-media-pick="image"><x-icon name="images" /> Médiathèque</button>
+        @endcan
+    </div>
+    <input type="hidden" name="{{ $name }}_library" value="{{ old($name.'_library') }}" data-media-input>
     <input type="file" id="{{ $id }}" name="{{ $name }}" accept="image/jpeg,image/png,image/webp" class="sr-only" data-preview="#{{ $id }}-preview" @error($name) aria-invalid="true" @enderror>
     @if ($path && $removable)
         <label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="remove_{{ $name }}" value="1" class="checkbox"> Retirer l’image actuelle</label>

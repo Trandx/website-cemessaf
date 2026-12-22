@@ -7,25 +7,23 @@ use App\Http\Controllers\Controller;
 use App\Models\Document;
 use App\Services\MediaService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentController extends Controller
 {
     use HandlesContent;
 
     /** Consultation d'un document privé (même si le contenu n'est pas publié). */
-    public function show(Document $document): StreamedResponse
+    public function show(Document $document, \App\Services\Storage\StorageManager $storage): \Symfony\Component\HttpFoundation\Response
     {
         $this->authorize('view', $document->documentable);
 
-        return Storage::disk('local')->download($document->path, $document->original_name);
+        return $storage->deliver($document->disk ?: 'local', $document->path, $document->original_name, $document->mime_type);
     }
 
     public function destroy(Document $document, MediaService $media): RedirectResponse
     {
         $this->authorize('update', $document->documentable);
-        $media->deleteDocument($document->path);
+        $media->deleteDocument($document->path, $document->disk);
         $document->delete();
         $this->audit('content.updated', "Suppression du document « {$document->title} »", $document->documentable);
 

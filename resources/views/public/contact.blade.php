@@ -8,7 +8,7 @@
                     <h2 id="rdv-title">Prendre rendez-vous</h2>
                     <p class="lead mt-2">{{ $settings['appointment_note'] }}</p>
                 </div>
-                <a href="{{ route('appointments.create') }}" class="btn btn-primary"><x-icon name="calendar-check" /> Demander un rendez-vous en ligne</a>
+                @module('appointments')<a href="{{ route('appointments.create') }}" class="btn btn-primary"><x-icon name="calendar-check" /> Demander un rendez-vous en ligne</a>@endmodule
             </div>
             <div class="mt-5 grid gap-4 lg:grid-cols-2">
                 @foreach ($sites as $site)

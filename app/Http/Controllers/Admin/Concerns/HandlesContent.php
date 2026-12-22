@@ -40,11 +40,33 @@ trait HandlesContent
             $model->setAttribute($column, $media->storeImage($request->file($input), $folder)['path']);
             $model->save();
             $media->deleteImage($old);
+        } elseif ($picked = $this->pickedImage($request, $input.'_library')) {
+            // Image réutilisée depuis la médiathèque : même fichier, aucune copie.
+            if ($picked->path !== $old) {
+                $model->setAttribute($column, $picked->path);
+                $model->save();
+                $media->deleteImage($old);
+            }
         } elseif ($request->boolean('remove_'.$input) && $old) {
             $model->setAttribute($column, null);
             $model->save();
             $media->deleteImage($old);
         }
+    }
+
+    /** Image choisie dans la médiathèque (doit se trouver sur le disque des médias actuel). */
+    protected function pickedImage(Request $request, string $key): ?\App\Models\MediaFile
+    {
+        if (! $request->filled($key) || ! Gate::allows('media.view')) {
+            return null;
+        }
+        $file = \App\Models\MediaFile::query()->whereKey((int) $request->input($key))
+            ->where('kind', 'image')->where('disk', \App\Support\Media::diskName())->first();
+        if (! $file) {
+            throw \Illuminate\Validation\ValidationException::withMessages([$key => 'Image introuvable dans la médiathèque ou située sur un autre disque que celui des médias.']);
+        }
+
+        return $file;
     }
 
     protected function storeDocuments(Request $request, Model $model): void
@@ -76,7 +98,7 @@ trait HandlesContent
 
         foreach ((array) $request->input('remove_media', []) as $id) {
             if ($item = $items->pull((int) $id)) {
-                $item->isImage() ? $media->deleteImage($item->path) : $media->deletePublicFile($item->path);
+                $item->isImage() ? $media->deleteImage($item->path, $item) : $media->deletePublicFile($item->path, $item);
                 $item->delete();
             }
         }
@@ -92,6 +114,13 @@ trait HandlesContent
         foreach ($request->file('gallery', []) as $file) {
             $stored = $media->storeImage($file, 'gallery');
             $model->mediaItems()->create(['collection' => 'gallery', 'kind' => 'image', 'path' => $stored['path'], 'width' => $stored['width'], 'height' => $stored['height'], 'sort_order' => ++$order]);
+        }
+        // Images réutilisées depuis la médiathèque.
+        foreach (array_unique(array_map('intval', (array) $request->input('gallery_library', []))) as $id) {
+            $request->merge(['_gallery_pick' => $id]);
+            if ($picked = $this->pickedImage($request, '_gallery_pick')) {
+                $model->mediaItems()->create(['collection' => 'gallery', 'kind' => 'image', 'path' => $picked->path, 'width' => $picked->width, 'height' => $picked->height, 'alt' => $picked->alt, 'sort_order' => ++$order]);
+            }
         }
         foreach ($request->file('video_files', []) as $file) {
             $stored = $media->storeVideo($file);
@@ -111,7 +140,7 @@ trait HandlesContent
     {
         $media = app(MediaService::class);
         $model->mediaItems()->get()->each(function ($item) use ($media) {
-            $item->isImage() ? $media->deleteImage($item->path) : $media->deletePublicFile($item->path);
+            $item->isImage() ? $media->deleteImage($item->path, $item) : $media->deletePublicFile($item->path, $item);
             $item->delete();
         });
     }
@@ -120,7 +149,7 @@ trait HandlesContent
     {
         $media = app(MediaService::class);
         $model->documents->each(function (Document $doc) use ($media) {
-            $media->deleteDocument($doc->path);
+            $media->deleteDocument($doc->path, $doc->disk);
             $doc->delete();
         });
     }

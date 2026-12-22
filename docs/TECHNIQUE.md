@@ -16,12 +16,20 @@ Ce document s’adresse aux développeurs. Le guide d’utilisation est dans [`A
 | Statuts de contenu | `Enums/ContentStatus`, `Models/Concerns/HasPublication`, `content:publish-scheduled` |
 | Galerie et vidéos par contenu | `Models/MediaItem`, `Concerns/HasMediaItems`, `components/admin/media`, `components/content-media` |
 | Réseaux sociaux | `app/Services/Social/*`, `Jobs/PublishToSocialNetwork`, `Admin/IntegrationController`, `Admin/SocialPublicationController`, `WebhookController` |
-| Personnalisation | `Services/ThemeService`, `Models/Theme`, `Support/SvgSanitizer`, `Admin/CustomizationController` |
+| Apparence (thème, modes clair/sombre) | `Services/ThemeService`, `Models/Theme`, `Admin/CustomizationController` |
+| Identité visuelle (logos, favicon, image de partage, nom, slogan, ressources) | `Services/IdentityService`, `Support/SvgSanitizer`, `Admin/Site/IdentityController` |
+| Navigation (menus) | `Models/MenuItem`, `Services/MenuService`, `config/navigation.php`, `Admin/Site/NavigationController` |
+| Stockage public / privé (RustFS / S3) | `Models/StorageConnection` (connexions réutilisables), `Models/StorageDisk` (espaces : bucket + préfixe + mode d’accès), `Services/Storage/StorageManager`, `StorageDiagnostics` (diagnostic classé), `ObjectProbe` (état d’un objet), `IamPolicy`, `Admin/Cms/StorageController`, `storage:migrate` — voir [`STOCKAGE.md`](STOCKAGE.md) |
+| Médiathèque | `Models/MediaFile`, `Models/MediaFolder`, `Services/MediaUsage`, `Admin/Cms/MediaLibraryController`, `resources/js/media/*` (îlot Vue), `media:sync`, `FileController` |
+| Markdown | `Support/Markdown` (CommonMark + GFM), `Support/HtmlSanitizer`, `components/admin/markdown`, `MarkdownPreviewController` |
+| CSP | `config/security.php`, `Support/ContentSecurityPolicy`, `Middleware/SecurityHeaders` |
+| Navigation et formulaires dynamiques | `resources/js/admin/ajax.js`, `resources/js/admin/dom.js`, `Middleware/AjaxResponses` |
+| Modules, maintenance, système | `Support/Modules`, `Middleware/EnsureModuleEnabled`, `Middleware/PublicMaintenance`, `Admin/Cms/ExtensionController`, `Admin/Cms/SystemController` |
 | Contacts | `Models/ContactProfile`, `Models/ContactChannel`, `Concerns/HasContactProfiles`, `partials/contact-widget` |
 | Rendez-vous | `Models/Appointment`, `AppointmentController` (public), `Admin/AppointmentController`, `Support/AppointmentSettings` |
 | Notifications | `Notifications/WebxNotification` et dérivées, `Support/Notifier` |
 | Permissions | `config/permissions.php`, table `role_permissions`, `Support/Permissions`, `AppServiceProvider` (Gates) |
-| Paramètres | `Admin/SettingsHubController` (8 sections) |
+| Paramètres | `Support/AdminNavigation` (espaces Site web / CMS), `Support/SettingsSections` (pages déclaratives), `Admin/SettingsSectionController`, `Admin/SettingsHubController` |
 
 ### Deux identités visuelles
 
@@ -136,13 +144,20 @@ Une requête non vérifiée reçoit une réponse 403 et est consignée dans le j
 
 `social:refresh-tokens` (toutes les heures) renouvelle les jetons LinkedIn, X et YouTube qui expirent dans les 7 jours (`expiry_warning_days`). Pour les autres, elle prévient les administrateurs avant l’expiration, une seule fois, puis à l’expiration.
 
-## 5. Personnalisation du site
+## 5. Apparence et identité visuelle
+
+Les deux notions sont séparées :
+
+- **Apparence** (Site web › Apparence, `ThemeService`) : comment le site s’affiche (palette, modes clair et sombre, typographie, composants). Elle suit un cycle brouillon → aperçu → publication, avec des versions.
+- **Identité visuelle** (Site web › Identité visuelle, `IdentityService`) : qui est l’organisation (nom, slogan, logos, favicon, image de partage, ressources institutionnelles). Elle s’applique dès l’enregistrement et est stockée dans le paramètre `brand_logos` et sur le disque des médias. La migration `2026_12_22_000200` a recopié les logos de l’ancien thème.
+
 
 - `Theme` : une version `published`, un `draft`, et jusqu’à 10 versions `archived` restaurables.
+- Mode d’affichage `color_scheme` : `light`, `dark` ou `auto` (`prefers-color-scheme`), avec une palette sombre de 6 couleurs (`DARK_COLORS`). En mode sombre, le logo « fonds sombres » de l’identité est utilisé.
 - Les jetons modifiables sont 9 couleurs, la police des titres, celle des textes, les arrondis, le style des boutons, le style des cartes et la densité. `ThemeService::validate()` n’accepte que des couleurs `#rrggbb` et des valeurs issues de listes fermées : aucune injection CSS n’est possible.
 - `cssVariables()` traduit ces jetons en variables CSS. Les couleurs dérivées (survol, teintes, textes lisibles sur fond coloré) sont calculées. `contrastWarnings()` signale les contrastes inférieurs aux seuils WCAG AA.
 - Aperçu en direct : l’iframe affiche le site avec le brouillon (`session('theme_preview')`, réservé à `theme.manage`). Chaque modification appelle `POST …/personnalisation/variables`, qui renvoie les variables calculées par le serveur, puis les transmet à l’iframe par `postMessage`, en vérifiant l’origine des deux côtés. Les variables sont appliquées via le CSSOM, compatible avec la CSP.
-- Logos : les SVG passent par `SvgSanitizer`. Celui-ci applique une liste blanche d’éléments et d’attributs, refuse DOCTYPE et entités (XXE), `script`, `foreignObject`, les gestionnaires `on*` et les références externes. Il produit aussi une variante « tracé » (`pathLength=1`) pour l’animation du splash. Les images matricielles sont ré-encodées en PNG ; un favicon est généré en 32 et 180 px.
+- Logos (identité visuelle) : les SVG passent par `SvgSanitizer`. Celui-ci applique une liste blanche d’éléments et d’attributs, refuse DOCTYPE et entités (XXE), `script`, `foreignObject`, les gestionnaires `on*` et les références externes. Il produit aussi une variante « tracé » (`pathLength=1`) pour l’animation du splash. Les images matricielles sont ré-encodées en PNG ; un favicon est généré en 32 et 180 px.
 - La publication vide le cache `theme.css` : le site change sans redéploiement.
 
 ## 6. Contacts et rendez-vous
@@ -171,7 +186,7 @@ Chaque type peut aussi envoyer des copies à des adresses supplémentaires. Chaq
 
 ## 8. Permissions
 
-La matrice par défaut se trouve dans `config/permissions.php`. Le super administrateur la modifie dans **Paramètres › Sécurité et permissions** ; elle est enregistrée dans la table `role_permissions` et mise en cache. Une Gate est déclarée pour chaque permission. Le super administrateur passe toujours (`Gate::before`) et lui seul peut modifier la matrice (`permissions.manage`). Toutes les vérifications ont lieu côté serveur, dans les contrôleurs, les *Form Requests* et les *Policies*.
+La matrice par défaut se trouve dans `config/permissions.php`. Le super administrateur la modifie dans **CMS › Utilisateurs et rôles › Permissions** ; elle est enregistrée dans la table `role_permissions` et mise en cache. Une Gate est déclarée pour chaque permission. Le super administrateur passe toujours (`Gate::before`) et lui seul peut modifier la matrice (`permissions.manage`). Toutes les vérifications ont lieu côté serveur, dans les contrôleurs, les *Form Requests* et les *Policies*.
 
 ## 9. Files d’attente
 
@@ -183,12 +198,67 @@ La matrice par défaut se trouve dans `config/permissions.php`. Le super adminis
 
 Le worker de production est configuré dans [`DEPLOIEMENT.md`](DEPLOIEMENT.md). En développement, `QUEUE_CONNECTION=sync` exécute les tâches immédiatement.
 
-## 10. Tests
+## 10. Organisation de l’administration : Site web / CMS
+
+`App\Support\AdminNavigation` est la **source unique** de la barre latérale, de la page Paramètres (`?espace=site|cms`) et du fil d’Ariane. La barre latérale (`components/admin/sidebar`, structure produite par `AdminNavigation::sidebar()`) suit la maquette de référence : un bloc « Tableau de bord », puis un bloc repliable par espace, avec une couleur par espace (violet, vert, orange), un compteur égal au nombre de liens accessibles et un chevron. Le bloc « Site web » regroupe Contenus, Médias, Communication et Réglages du site ; le bloc « CMS » regroupe les réglages internes. Les blocs fonctionnent en accordéon (`<details name>`, avec un repli JavaScript) : un seul est ouvert, celui de la page courante. Sur mobile et tablette (moins de 1024 px), la barre devient un tiroir avec un fond voilé : fermeture par Échap, par le fond ou après une navigation, et cibles tactiles de 40 px. Chaque réglage n’a qu’un emplacement principal (test `SiteStructureTest`). Les renvois éventuels sont de simples raccourcis.
+
+| Site web | CMS |
+| --- | --- |
+| Général, Apparence, Identité visuelle, SEO, Pages (page d’accueil), Navigation (menus), Médias, Intégrations, Contacts et rendez-vous, Sécurité | Général, Utilisateurs et rôles, Stockage, Médiathèque, Sécurité (+ journal), Notifications, Système, Extensions et intégrations |
+
+Les pages Général, SEO, Médias et Sécurité de chaque espace sont **déclaratives**. `SettingsSections` décrit les champs (type, libellé, règles de validation, aide) et un seul contrôleur, `SettingsSectionController`, les affiche, les valide côté serveur et les enregistre. Pour ajouter un réglage, ajoutez une ligne à `SettingsSections` et sa valeur par défaut à `SettingsSections::DEFAULTS`. La clé du cache des paramètres change avec les valeurs par défaut, ce qui évite qu’un cache ancien masque un nouveau réglage.
+
+Réglages appliqués à l’exécution (`AppServiceProvider::applyRuntimeSettings()`) : fuseau horaire, langue des dates, durée de session, tentatives de connexion, longueur minimale des mots de passe, rôles soumis à la double authentification, limites des formulaires publics, éléments par page.
+
+**Menus** : `menu_items` (en-tête et pied de page, deux niveaux). Un lien peut pointer vers une page du site (liste fermée `config/navigation.php`), une page de contenu, une adresse (`/…`, `https://`, `mailto:`, `tel:`) ou la liste automatique des pages institutionnelles. Les pages dépubliées disparaissent d’elles-mêmes. L’arbre est mis en cache et l’état « actif » est recalculé à chaque requête.
+
+**Modules** (`Support/Modules`, CMS › Extensions) : rendez-vous en ligne, diffusion sociale, bouton de contact, écran d’ouverture. Un module désactivé est retiré du site public (`module:` middleware → 404, directive `@module` dans les vues) sans perte de données.
+
+**Maintenance** (CMS › Système) : `PublicMaintenance` renvoie la page 503 aux visiteurs. L’administration, les webhooks et les utilisateurs connectés n’y sont pas soumis.
+
+## 11. Markdown
+
+Toutes les descriptions éditoriales sont saisies en Markdown, seule source enregistrée : le HTML n’est jamais stocké. Le rendu passe par trois étapes :
+
+1. `League\CommonMark` avec GFM (tableaux, listes de tâches, texte barré, liens automatiques), le HTML brut étant supprimé (`html_input: strip`, `allow_unsafe_links: false`) ;
+2. `HtmlSanitizer` : liste blanche DOM des balises et des attributs, URL limitées à http(s), mailto, tel et chemins relatifs, images en https ou sur le même hôte ;
+3. mise en forme : tableaux dans un conteneur défilant, liens externes en `target=_blank rel="noopener noreferrer"`, images en `loading=lazy`.
+
+L’éditeur (`x-admin.markdown`) propose une barre d’outils (titres, gras, italique, barré, listes, citation, lien, tableau, bloc de code, image de la médiathèque) et des raccourcis. Le bouton discret **Aperçu** ouvre une fenêtre qui affiche uniquement le rendu produit par le serveur, avec le même moteur que le site public. Le texte reste modifiable dans son champ.
+
+## 12. Content Security Policy
+
+La politique est centralisée dans `config/security.php` (`csp`) et construite par `ContentSecurityPolicy::build()` à chaque réponse, avec un nonce. Trois sources la composent :
+
+- **configuration** : `frame-src` comprend YouTube sans cookie et OpenStreetMap ; `img-src` comprend `'self'`, `data:`, `blob:`, `i.ytimg.com` et `APP_URL` ; à quoi s’ajoutent les variables `CSP_EXTRA_*` ;
+- **administration** : Site web › Sécurité, origines https validées une par une ;
+- **stockage** : origines des espaces **publics** actifs (URL publique, CDN, endpoint), ajoutées à `img-src` et `media-src` et mises en cache 10 minutes. Un espace privé n’est jamais ajouté.
+
+Pour ajouter une directive, ajoutez une clé au tableau `csp`. Aucun `'unsafe-inline'` : les styles dynamiques passent par le CSSOM.
+
+## 13. Navigation et formulaires dynamiques
+
+Amélioration progressive : sans JavaScript, tout fonctionne en liens et formulaires classiques.
+
+- `ajax.js` envoie en arrière-plan les formulaires POST, PUT et DELETE de `/admin` (en-tête `X-Webx-Ajax`). Il bloque le double envoi, affiche un indicateur, place les erreurs sous les champs (422) en conservant la saisie, puis affiche un message.
+- `AjaxResponses` (middleware) transforme la réponse habituelle « redirection + message flash » en JSON `{redirect, message, level}`, et `withErrors()` en 422 : **les contrôleurs ne changent pas**.
+- Liens internes, filtres GET, recherche et pagination : la page est demandée au serveur, puis seuls la barre latérale, le fil d’Ariane et le contenu sont remplacés. L’historique est géré par `pushState` et `popstate`, et le titre est annoncé aux lecteurs d’écran.
+- Après un enregistrement, la zone de contenu est rafraîchie depuis le serveur, qui reste la source de vérité.
+- Les initialisations JavaScript sont idempotentes (`once()` / `fresh()` dans `dom.js`) et rejouées sur le contenu remplacé. Les îlots Vue sont démontés à la sortie de la page.
+- Les modifications non enregistrées (`form[data-dirty-guard]`, listes ordonnables) déclenchent l’avertissement du navigateur. Si une page en contient, la navigation repasse en mode classique.
+- Exclusions : `data-no-ajax`, `target=_blank`, téléchargements (réponse non HTML), pages hors de la mise en page d’administration. En cas d’échec réseau, le formulaire est renvoyé de façon classique.
+
+Choix de Vue.js : voir [`EVALUATION-VUE.md`](EVALUATION-VUE.md).
+
+## 14. Tests
 
 ```bash
-php artisan test                                       # 153 tests, 698 assertions
+php artisan test                                       # 208 tests, 1 056 assertions (4 tests S3 lancés par tests/s3/tester.sh)
+bash tests/s3/tester.sh                                 # S3 avec IAM appliqué (moto) : permissions minimales
+WEBX_STRICT_DEPRECATIONS=1 php artisan test            # toute dépréciation PHP fait échouer (audit 8.4/8.5)
 python tests/e2e/smoke.py http://127.0.0.1:8000        # navigateur : site public
 python tests/e2e/webx.py  http://127.0.0.1:8000 admin@… 'mot de passe'   # navigateur : modules Web-X
+python tests/e2e/modernisation.py http://127.0.0.1:8000 admin@… 'mot de passe'   # navigation et formulaires dynamiques
 ```
 
 | Fichier | Couverture (critères WX) |
@@ -200,6 +270,11 @@ python tests/e2e/webx.py  http://127.0.0.1:8000 admin@… 'mot de passe'   # nav
 | `Webx/AppointmentsTest` | onglets, WhatsApp désactivé, formulaire, notifications, suivi, anti-robots, limitation, transitions, historique, filtres |
 | `Webx/ContentLifecycleTest` | programmation automatique, archivage, galerie et vidéos, modalités, auteur, contacts propres à une page |
 | `Webx/HomePageCompositionTest` | composition par défaut, ordre, masquage, titres, nombre d’éléments, sections vides omises, blocs de texte (Markdown assaini, liens sûrs), suppression limitée aux blocs, composition par défaut, droits |
-| `Webx/SettingsPermissionsNotificationsTest` | 8 sections, matrice des permissions, notifications internes, réglages d’e-mail, renouvellement des jetons, bouton de contact dynamique |
+| `Cms/StorageTest` | espaces public et privé sur une même connexion ou sur des serveurs distincts, préfixes séparés et non imbriqués, champs obligatoires et facultatifs selon le fournisseur, rien d’enregistré si le diagnostic échoue, clés chiffrées et jamais affichées, ancien espace conservé tant qu’il contient des fichiers, documents privés remis par URL signée courte, CSP sans l’espace privé, politique IAM minimale, ETag multipart, migration locale (simulation sans écriture, répertoires créés, reprise, `--force`, refus privé → public) |
+| `Cms/StorageS3IntegrationTest` | contre un serveur S3 appliquant l’IAM (`bash tests/s3/tester.sh`) : diagnostic classé (réseau, identifiants, IAM, bucket), espace privé exposé refusé, parcours complet du CMS avec les cinq permissions, URL signées, migration sans faux échec puis reprise |
+| `Cms/MediaLibraryTest` | envoi et métadonnées, filtrage des types, dossiers virtuels, réutilisation par référence, suppression protégée, URL stable, `media:sync`, droits |
+| `Cms/SiteStructureTest` | barre latérale (blocs, compteurs, accordéon, droits), menus (défaut, ordre, masquage, liens sûrs, deux niveaux), modules, maintenance, système, réglages appliqués, origines CSP, réponses JSON des formulaires dynamiques, espaces sans doublon |
+| `Unit/MarkdownTest` | syntaxe complète (GFM), 12 attaques XSS neutralisées, extraits |
+| `Webx/SettingsPermissionsNotificationsTest` | espaces Site web / CMS, matrice des permissions, notifications internes, réglages d’e-mail, renouvellement des jetons, bouton de contact dynamique |
 
 Les connecteurs sont testés contre des réponses simulées : le format des requêtes et le traitement des réponses suivent la documentation publique de chaque API. La publication réelle nécessite des comptes et des applications validés par chaque plateforme (voir [`ADMINISTRATION.md`](ADMINISTRATION.md#réseaux-sociaux)).

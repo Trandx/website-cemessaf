@@ -64,7 +64,7 @@ class VideoController extends Controller
     public function destroy(Video $video): RedirectResponse
     {
         $this->authorize('delete', $video);
-        app(\App\Services\MediaService::class)->deleteImage($video->poster_path);
+        app(\App\Services\MediaService::class)->deleteImage($video->poster_path, $video);
         $video->delete();
         $this->audit('content.deleted', "Suppression de la vidéo « {$video->title} »", $video);
 

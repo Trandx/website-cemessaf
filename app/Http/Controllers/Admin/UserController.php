@@ -19,7 +19,7 @@ class UserController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
-        return view('admin.users.index', ['users' => User::query()->orderBy('name')->paginate(30)]);
+        return view('admin.users.index', ['users' => User::query()->orderBy('name')->paginate(\App\Support\Settings::perPage())]);
     }
 
     public function create(): View

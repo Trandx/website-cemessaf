@@ -57,7 +57,7 @@ abstract class ContentRequest extends FormRequest
             $required ? 'required' : 'nullable', 'file',
             'mimetypes:'.implode(',', config('security.uploads.image_mimes')),
             'mimes:jpg,jpeg,png,webp',
-            'max:'.config('security.uploads.image_max_kb'),
+            'max:'.min((int) config('security.uploads.image_max_kb'), (int) \App\Support\Settings::get('media_image_max_kb', (string) config('security.uploads.image_max_kb'))),
             'dimensions:min_width=320,min_height=200,max_width=10000,max_height=10000',
             self::realMime(config('security.uploads.image_mimes')),
         ];
@@ -116,13 +116,15 @@ abstract class ContentRequest extends FormRequest
             'media_alt.*' => ['nullable', 'string', 'max:180'],
             'remove_media' => ['nullable', 'array'],
             'remove_media.*' => ['integer'],
+            'gallery_library' => ['nullable', 'array', 'max:30'],
+            'gallery_library.*' => ['integer'],
         ];
     }
 
     /** Champs à exclure de la sauvegarde du modèle (traités séparément). @return list<string> */
     public static function nonModelFields(): array
     {
-        return ['cover', 'remove_cover', 'documents', 'document_titles', 'gallery', 'video_files', 'video_urls', 'media_caption', 'media_alt', 'remove_media', 'contact_profiles', 'social', 'social_message', 'image', 'remove_image', 'poster', 'remove_poster', 'youtube'];
+        return ['cover', 'remove_cover', 'documents', 'document_titles', 'gallery', 'video_files', 'video_urls', 'media_caption', 'media_alt', 'remove_media', 'contact_profiles', 'social', 'social_message', 'image', 'remove_image', 'poster', 'remove_poster', 'youtube', 'cover_library', 'image_library', 'poster_library', 'gallery_library'];
     }
 
     /** @return array<string, mixed> */

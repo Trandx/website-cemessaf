@@ -12,7 +12,7 @@ use Illuminate\Support\Number;
  */
 class Document extends Model
 {
-    protected $fillable = ['title', 'path', 'original_name', 'mime_type', 'size'];
+    protected $fillable = ['title', 'path', 'disk', 'original_name', 'mime_type', 'size'];
 
     public function documentable(): MorphTo
     {

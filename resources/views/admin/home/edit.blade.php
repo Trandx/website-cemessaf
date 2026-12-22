@@ -81,12 +81,7 @@
                                     </div>
                                 @endif
                                 @if ($s->type === 'text')
-                                    <div class="sm:col-span-2">
-                                        <label for="{{ $fid('body') }}" class="field-label">Texte</label>
-                                        <textarea id="{{ $fid('body') }}" name="{{ $name('body') }}" rows="5" class="field font-mono text-xs" maxlength="10000">{{ $val($s, 'body', $s->body) }}</textarea>
-                                        <p class="field-hint">Markdown : **gras**, *italique*, listes, [lien](https://…).</p>
-                                        @error("sections.{$s->id}.body")<p class="field-error"><x-icon name="circle-alert" /> {{ $message }}</p>@enderror
-                                    </div>
+                                    <x-admin.markdown :name="$name('body')" label="Texte" :value="$s->body" rows="6" maxlength="10000" class="sm:col-span-2" />
                                     <div>
                                         <label for="{{ $fid('button_label') }}" class="field-label">Texte du bouton</label>
                                         <input id="{{ $fid('button_label') }}" name="{{ $name('button_label') }}" class="field" maxlength="60" value="{{ $val($s, 'button_label', $s->setting('button_label')) }}">

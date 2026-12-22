@@ -113,11 +113,12 @@ class YouTubeConnector extends AbstractConnector
 
     public function publish(SocialIntegration $i, SocialPayload $p): PublishResult
     {
-        if (! $p->videoPath || ! is_file($p->videoPath)) {
+        $disk = \App\Support\Media::disk();
+        if (! $p->videoPath || ! $disk->exists($p->videoPath)) {
             throw new PublishException('YouTube n’accepte que des vidéos : joignez une vidéo (MP4) à l’événement pour le diffuser sur la chaîne.');
         }
         $token = $this->accessToken($i);
-        $size = filesize($p->videoPath);
+        $size = $disk->size($p->videoPath);
         $mime = $p->videoMime ?: 'video/mp4';
 
         // 1. Ouverture de la session d'envoi
@@ -137,7 +138,7 @@ class YouTubeConnector extends AbstractConnector
         }
 
         // 2. Envoi du fichier en flux (sans le charger en mémoire)
-        $stream = Utils::streamFor(fopen($p->videoPath, 'rb'));
+        $stream = Utils::streamFor($disk->readStream($p->videoPath)); // local ou S3 : flux sans chargement en mémoire
         $video = $this->send($i, fn () => $this->http(config('social.upload_timeout'))->withToken($token)
             ->withBody($stream, $mime)->put($uploadUrl));
         $id = (string) $video->json('id');

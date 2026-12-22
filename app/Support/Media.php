@@ -2,7 +2,8 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Facades\Storage;
+use App\Services\Storage\StorageManager;
+use Illuminate\Contracts\Filesystem\Filesystem;
 
 /**
  * Résolution des URL des images optimisées.
@@ -15,14 +16,31 @@ final class Media
 {
     public const WIDTHS = ['sm' => 480, 'md' => 960, 'lg' => 1600];
 
-    public static function url(?string $base, string $size = 'md'): ?string
+    /** Disque des médias publics (choisi dans CMS › Stockage). */
+    public static function disk(): Filesystem
+    {
+        return app(StorageManager::class)->media();
+    }
+
+    public static function diskName(): string
+    {
+        return app(StorageManager::class)->mediaDisk();
+    }
+
+    /** URL d'un fichier du disque des médias (publique ou signée). */
+    public static function fileUrl(?string $path, ?string $disk = null): ?string
+    {
+        return $path ? app(StorageManager::class)->url($disk ?? self::diskName(), $path) : null;
+    }
+
+    public static function url(?string $base, string $size = 'md', ?string $disk = null): ?string
     {
         if (! $base) {
             return null;
         }
         $width = self::WIDTHS[$size] ?? self::WIDTHS['md'];
 
-        return Storage::disk('public')->url("{$base}-{$width}.webp");
+        return self::fileUrl("{$base}-{$width}.webp", $disk);
     }
 
     public static function srcset(?string $base): ?string
@@ -32,7 +50,7 @@ final class Media
         }
 
         return collect(self::WIDTHS)
-            ->map(fn ($w) => Storage::disk('public')->url("{$base}-{$w}.webp")." {$w}w")
+            ->map(fn ($w) => self::fileUrl("{$base}-{$w}.webp")." {$w}w")
             ->implode(', ');
     }
 
@@ -45,11 +63,11 @@ final class Media
         if (! $base) {
             return null;
         }
-        $disk = Storage::disk('public');
+        $disk = self::disk();
         $target = "{$base}-social.jpg";
         if (! $disk->exists($target)) {
-            $source = $disk->path("{$base}-1600.webp");
-            $image = is_file($source) ? @imagecreatefromwebp($source) : false;
+            $bytes = rescue(fn () => $disk->get("{$base}-1600.webp"), null, false);
+            $image = $bytes ? @imagecreatefromstring($bytes) : false; // lecture indépendante du disque (local ou S3)
             if (! $image) {
                 return null;
             }
@@ -63,11 +81,11 @@ final class Media
             ob_start();
             imagejpeg($canvas, null, 88);
             $disk->put($target, (string) ob_get_clean());
-            imagedestroy($canvas);
-            imagedestroy($image);
+            unset($canvas); // libère l’image (imagedestroy() est obsolète depuis PHP 8.5)
+            unset($image); // libère l’image (imagedestroy() est obsolète depuis PHP 8.5)
         }
 
-        return $disk->url($target);
+        return self::fileUrl($target);
     }
 
     /** @return list<string> */

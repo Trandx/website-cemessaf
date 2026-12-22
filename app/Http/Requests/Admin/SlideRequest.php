@@ -18,7 +18,8 @@ class SlideRequest extends ContentRequest
             'placement' => ['required', Rule::in(array_keys(Slide::PLACEMENTS))],
             'title' => ['required', 'string', 'max:120'],
             'subtitle' => ['nullable', 'string', 'max:300'],
-            'image' => self::imageRules(! $this->route('slide')?->image_path),
+            'image' => self::imageRules(! $this->route('slide')?->image_path && ! $this->filled('image_library')),
+            'image_library' => ['nullable', 'integer'],
             'image_alt' => ['nullable', 'string', 'max:180'],
             'cta_label' => ['nullable', 'required_with:cta_url', 'string', 'max:60'],
             // Liens internes (/page) ou externes en https uniquement : pas de javascript:

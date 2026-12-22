@@ -15,7 +15,7 @@
                 @endforeach
             </div>
             <div class="border-t border-line p-2">
-                <a href="{{ route('appointments.create') }}" class="btn btn-primary btn-sm w-full"><x-icon name="calendar-check" /> Demander un rendez-vous</a>
+                @module('appointments')<a href="{{ route('appointments.create') }}" class="btn btn-primary btn-sm w-full"><x-icon name="calendar-check" /> Demander un rendez-vous</a>@endmodule
             </div>
         </div>
     </div>

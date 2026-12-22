@@ -22,7 +22,7 @@ class MessageController extends Controller
             'messages' => ContactMessage::query()->with('site')
                 ->when($request->integer('centre'), fn ($q, $id) => $q->where('site_id', $id))
                 ->when($request->query('filtre') === 'non-lus', fn ($q) => $q->unread())
-                ->latest()->paginate(25)->withQueryString(),
+                ->latest()->paginate(\App\Support\Settings::perPage())->withQueryString(),
             'sites' => Site::query()->orderBy('sort_order')->get(),
         ]);
     }

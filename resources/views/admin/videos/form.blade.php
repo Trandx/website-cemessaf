@@ -8,7 +8,7 @@
                     <p class="text-sm font-medium text-primary" data-youtube-id aria-live="polite"></p>
                     <img data-youtube-thumb alt="Miniature de la vidéo" class="aspect-video w-full max-w-sm rounded-md object-cover" hidden>
                     <x-admin.input name="title" label="Titre" :value="$video->title" required maxlength="180" />
-                    <x-admin.textarea name="description" label="Description" :value="$video->description" rows="5" maxlength="5000" />
+                    <x-admin.markdown name="description" label="Description" :value="$video->description" rows="6" maxlength="5000" />
                 </div>
                 <div class="card card-body"><x-admin.input name="slug" label="Adresse de la page (slug)" :value="$video->slug" hint="Générée à partir du titre si vide." /></div>
             </div>

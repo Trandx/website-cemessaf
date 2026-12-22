@@ -32,6 +32,7 @@ class PostRequest extends ContentRequest
             'social_message' => ['nullable', 'array'],
             'social_message.*' => ['nullable', 'string', 'max:5000'],
             'cover' => self::imageRules(),
+            'cover_library' => ['nullable', 'integer'],
             'cover_alt' => ['nullable', 'string', 'max:180'],
             'remove_cover' => ['nullable', 'boolean'],
         ] + $this->slugRules('posts') + $this->publicationRules() + $this->seoRules() + $this->documentRules() + $this->mediaRules() + $this->contactRules();

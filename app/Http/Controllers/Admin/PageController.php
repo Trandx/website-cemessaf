@@ -23,7 +23,7 @@ class PageController extends Controller
             'pages' => Page::query()->with('author')
                 ->when($request->filled('q'), fn ($q) => $q->whereLike('title', '%'.$request->string('q').'%'))
                 ->when($request->query('statut') === 'archived', fn ($q) => $q->where('status', 'archived'), fn ($q) => $q->notArchived())
-                ->orderBy('section')->orderBy('sort_order')->paginate(25)->withQueryString(),
+                ->orderBy('section')->orderBy('sort_order')->paginate(\App\Support\Settings::perPage())->withQueryString(),
         ]);
     }
 
@@ -73,7 +73,7 @@ class PageController extends Controller
         $this->authorize('delete', $page);
         $this->deleteDocuments($page);
         $this->deleteMediaItems($page);
-        app(\App\Services\MediaService::class)->deleteImage($page->cover_path);
+        app(\App\Services\MediaService::class)->deleteImage($page->cover_path, $page);
         $page->delete();
         $this->audit('content.deleted', "Suppression de la page « {$page->title} »", $page);
 

@@ -49,13 +49,15 @@ Route::get('/videos/{video:slug}', [VideoController::class, 'show'])->name('vide
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');
 
-// Prise de rendez-vous et suivi
-Route::get('/rendez-vous', [AppointmentController::class, 'create'])->name('appointments.create');
-Route::post('/rendez-vous', [AppointmentController::class, 'store'])->middleware('throttle:appointments')->name('appointments.store');
-Route::get('/rendez-vous/whatsapp', [AppointmentController::class, 'whatsapp'])->name('appointments.whatsapp');
-Route::get('/rendez-vous/suivi', [AppointmentController::class, 'track'])->name('appointments.track');
-Route::post('/rendez-vous/suivi', [AppointmentController::class, 'lookup'])->middleware('throttle:appointments')->name('appointments.lookup');
-Route::get('/rendez-vous/suivi/{reference}', [AppointmentController::class, 'show'])->where('reference', 'RDV-[0-9A-Z-]+')->name('appointments.show');
+// Prise de rendez-vous et suivi (module désactivable : CMS › Extensions)
+Route::middleware('module:appointments')->group(function () {
+    Route::get('/rendez-vous', [AppointmentController::class, 'create'])->name('appointments.create');
+    Route::post('/rendez-vous', [AppointmentController::class, 'store'])->middleware('throttle:appointments')->name('appointments.store');
+    Route::get('/rendez-vous/whatsapp', [AppointmentController::class, 'whatsapp'])->name('appointments.whatsapp');
+    Route::get('/rendez-vous/suivi', [AppointmentController::class, 'track'])->name('appointments.track');
+    Route::post('/rendez-vous/suivi', [AppointmentController::class, 'lookup'])->middleware('throttle:appointments')->name('appointments.lookup');
+    Route::get('/rendez-vous/suivi/{reference}', [AppointmentController::class, 'show'])->where('reference', 'RDV-[0-9A-Z-]+')->name('appointments.show');
+});
 
 // Aperçu du thème (brouillon) : réservé aux utilisateurs autorisés
 Route::get('/apercu-theme/quitter', [ThemePreviewController::class, 'exit'])->name('theme.preview.exit');
@@ -68,6 +70,7 @@ Route::prefix('webhooks')->middleware('throttle:webhooks')->withoutMiddleware([\
 });
 
 Route::get('/documents/{document}/telecharger', DocumentController::class)->whereNumber('document')->name('documents.download');
+Route::get('/fichiers/{path}', \App\Http\Controllers\FileController::class)->where('path', '[A-Za-z0-9._/-]+')->middleware('throttle:120,1')->name('files.show');
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
@@ -100,6 +103,34 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('videos', Admin\VideoController::class)->except('show');
         Route::resource('slides', Admin\SlideController::class)->except('show');
 
+        // CMS › Stockage (disques RustFS / S3)
+        Route::get('cms/stockage', [Admin\Cms\StorageController::class, 'index'])->name('cms.storage.index');
+        Route::get('cms/stockage/espaces/{role}', [Admin\Cms\StorageController::class, 'editSpace'])->whereIn('role', ['public', 'prive'])->name('cms.storage.space');
+        Route::put('cms/stockage/espaces/{role}', [Admin\Cms\StorageController::class, 'updateSpace'])->whereIn('role', ['public', 'prive'])->name('cms.storage.space.update');
+        Route::post('cms/stockage/espaces/{role}/tester', [Admin\Cms\StorageController::class, 'testSpace'])->whereIn('role', ['public', 'prive'])->middleware('throttle:20,1')->name('cms.storage.space.test');
+        Route::post('cms/stockage/disques/{disk}/tester', [Admin\Cms\StorageController::class, 'testDisk'])->middleware('throttle:20,1')->name('cms.storage.test-disk');
+        Route::delete('cms/stockage/disques/{disk}', [Admin\Cms\StorageController::class, 'destroySpace'])->name('cms.storage.destroy');
+        Route::get('cms/stockage/connexions/{connection}', [Admin\Cms\StorageController::class, 'editConnection'])->name('cms.storage.connection');
+        Route::put('cms/stockage/connexions/{connection}', [Admin\Cms\StorageController::class, 'updateConnection'])->name('cms.storage.connection.update');
+        Route::delete('cms/stockage/connexions/{connection}', [Admin\Cms\StorageController::class, 'destroyConnection'])->name('cms.storage.connection.destroy');
+        Route::put('cms/stockage/par-defaut', [Admin\Cms\StorageController::class, 'defaults'])->name('cms.storage.defaults');
+
+        // CMS › Médiathèque (page Vue.js + API JSON)
+        Route::get('cms/mediatheque', [Admin\Cms\MediaLibraryController::class, 'page'])->name('cms.media.index');
+        Route::prefix('api/medias')->name('api.media.')->controller(Admin\Cms\MediaLibraryController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->middleware('throttle:120,1')->name('store');
+            Route::get('dossiers', 'folders')->name('folders');
+            Route::post('dossiers', 'storeFolder')->name('folders.store');
+            Route::patch('dossiers/{folder}', 'updateFolder')->name('folders.update');
+            Route::delete('dossiers/{folder}', 'destroyFolder')->name('folders.destroy');
+            Route::post('deplacer', 'move')->name('move');
+            Route::post('synchroniser', 'sync')->middleware('throttle:6,1')->name('sync');
+            Route::get('{file}', 'show')->whereNumber('file')->name('show');
+            Route::patch('{file}', 'update')->whereNumber('file')->name('update');
+            Route::delete('{file}', 'destroy')->whereNumber('file')->name('destroy');
+        });
+
         // Page d'accueil : choix et ordre des sections
         Route::get('page-accueil', [Admin\HomePageController::class, 'edit'])->name('home.edit');
         Route::put('page-accueil', [Admin\HomePageController::class, 'update'])->name('home.update');
@@ -125,8 +156,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('messages/{message}', [Admin\MessageController::class, 'destroy'])->name('messages.destroy');
 
         Route::resource('users', Admin\UserController::class)->except('show');
-        Route::get('parametres', [Admin\SettingsController::class, 'edit'])->name('settings.edit');
-        Route::put('parametres', [Admin\SettingsController::class, 'update'])->name('settings.update');
+        // Ancienne adresse des paramètres généraux (favoris) : Site web › Général.
+        Route::get('parametres', fn () => redirect()->route('admin.site.settings', 'general', 301))->name('settings.edit');
         Route::get('journal', Admin\AuditLogController::class)->name('audit.index');
 
         // Notifications internes
@@ -147,8 +178,28 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('diffusions/{publication}/partagee', [Admin\SocialPublicationController::class, 'shared'])->name('social.shared');
         Route::post('posts/{post}/apercu-social', [Admin\SocialPublicationController::class, 'preview'])->name('social.preview');
 
-        // Paramètres (8 sections)
+        // Paramètres : deux espaces (Site web / CMS), cf. App\Support\AdminNavigation
         Route::get('parametres/sections', Admin\SettingsHubController::class)->name('settings.hub');
+        Route::get('site/parametres/{section}', [Admin\SettingsSectionController::class, 'edit'])->whereAlpha('section')->name('site.settings');
+        Route::put('site/parametres/{section}', [Admin\SettingsSectionController::class, 'update'])->whereAlpha('section')->name('site.settings.update');
+        Route::get('cms/parametres/{section}', [Admin\SettingsSectionController::class, 'edit'])->whereAlpha('section')->name('cms.settings');
+        Route::put('cms/parametres/{section}', [Admin\SettingsSectionController::class, 'update'])->whereAlpha('section')->name('cms.settings.update');
+        Route::get('site/identite', [Admin\Site\IdentityController::class, 'edit'])->name('site.identity.edit');
+        Route::put('site/identite', [Admin\Site\IdentityController::class, 'update'])->name('site.identity.update');
+        Route::post('site/identite/logos', [Admin\Site\IdentityController::class, 'upload'])->name('site.identity.upload');
+        Route::delete('site/identite/logos/{slot}', [Admin\Site\IdentityController::class, 'remove'])->whereIn('slot', ['main', 'secondary', 'dark', 'favicon', 'share'])->name('site.identity.remove');
+        Route::get('site/navigation', [Admin\Site\NavigationController::class, 'edit'])->name('site.navigation.edit');
+        Route::put('site/navigation', [Admin\Site\NavigationController::class, 'update'])->name('site.navigation.update');
+        Route::post('site/navigation/liens', [Admin\Site\NavigationController::class, 'store'])->name('site.navigation.store');
+        Route::delete('site/navigation/liens/{item}', [Admin\Site\NavigationController::class, 'destroy'])->name('site.navigation.destroy');
+        Route::post('site/navigation/defaut', [Admin\Site\NavigationController::class, 'reset'])->name('site.navigation.reset');
+        Route::get('cms/systeme', [Admin\Cms\SystemController::class, 'index'])->name('cms.system');
+        Route::post('cms/systeme/cache', [Admin\Cms\SystemController::class, 'clearCache'])->name('cms.system.cache');
+        Route::post('cms/systeme/maintenance', [Admin\Cms\SystemController::class, 'maintenance'])->name('cms.system.maintenance');
+        Route::post('cms/systeme/taches/relancer', [Admin\Cms\SystemController::class, 'retryFailed'])->name('cms.system.retry');
+        Route::delete('cms/systeme/taches/echouees', [Admin\Cms\SystemController::class, 'flushFailed'])->name('cms.system.flush');
+        Route::get('cms/extensions', [Admin\Cms\ExtensionController::class, 'index'])->name('cms.extensions');
+        Route::put('cms/extensions', [Admin\Cms\ExtensionController::class, 'update'])->name('cms.extensions.update');
         Route::resource('parametres/integrations', Admin\IntegrationController::class)->except('show')->names('integrations')->parameters(['integrations' => 'integration']);
         Route::post('parametres/integrations/{integration}/tester', [Admin\IntegrationController::class, 'test'])->name('integrations.test');
         Route::post('parametres/integrations/{integration}/renouveler', [Admin\IntegrationController::class, 'refresh'])->name('integrations.refresh');
@@ -156,8 +207,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('parametres/contacts', Admin\ContactProfileController::class)->except('show')->names('contacts')->parameters(['contacts' => 'contact']);
         Route::get('parametres/personnalisation', [Admin\CustomizationController::class, 'edit'])->name('customization.edit');
         Route::put('parametres/personnalisation', [Admin\CustomizationController::class, 'update'])->name('customization.update');
-        Route::post('parametres/personnalisation/logos', [Admin\CustomizationController::class, 'logo'])->name('customization.logo');
-        Route::delete('parametres/personnalisation/logos/{slot}', [Admin\CustomizationController::class, 'removeLogo'])->whereIn('slot', ['main', 'secondary', 'dark', 'favicon'])->name('customization.logo.remove');
         Route::post('parametres/personnalisation/publier', [Admin\CustomizationController::class, 'publish'])->name('customization.publish');
         Route::post('parametres/personnalisation/defaut', [Admin\CustomizationController::class, 'reset'])->name('customization.reset');
         Route::post('parametres/personnalisation/versions/{theme}', [Admin\CustomizationController::class, 'restore'])->name('customization.restore');

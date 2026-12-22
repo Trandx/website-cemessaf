@@ -39,4 +39,10 @@ class Page extends Model
     {
         return $this->morphMany(Document::class, 'documentable');
     }
+
+    /** Adresse publique selon la rubrique de la page. */
+    public function publicUrl(): string
+    {
+        return $this->section === 'institution' ? route('institution.show', $this) : route('information.show', $this);
+    }
 }
