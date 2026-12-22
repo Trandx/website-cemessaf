@@ -82,7 +82,10 @@
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
         },
-        "secure-http": false
+        "secure-http": false,
+        "platform": {
+            "php": "8.3.38"
+        }
     },
     "minimum-stability": "stable",
     "prefer-stable": true
