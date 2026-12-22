@@ -1,0 +1,14 @@
+# Fichiers téléversés : aucune exécution de script, aucun listage.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+Options -ExecCGI -Indexes
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .phps .cgi .pl .py .sh
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .phps
+<FilesMatch "\.(php|phtml|php\d|phps|cgi|pl|py|sh|svg)$">
+    Require all denied
+</FilesMatch>
+Header set X-Content-Type-Options "nosniff"

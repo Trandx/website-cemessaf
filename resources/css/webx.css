@@ -1,0 +1,81 @@
+/* ==========================================================================
+   IDENTITÉ WEB-X — back-office, écrans de connexion et splash du CMS.
+   Indépendante du thème de l'entreprise cliente : appliquée par la classe
+   .wx sur <body>, elle redéfinit les jetons de couleur et de typographie.
+   ========================================================================== */
+.wx {
+    --wx-violet: #5b3df5;
+    --wx-violet-light: #a796ff;
+    --wx-amber: #ffb020;
+    --wx-amber-deep: #f08a00;
+    --wx-ink: #15122b;
+
+    --brand-primary: var(--wx-violet);
+    --brand-on-primary: #ffffff;
+    --brand-secondary: #0f8a6a;
+    --brand-on-secondary: #ffffff;
+    --brand-accent: var(--wx-amber-deep);
+    --brand-on-accent: #1d1300;
+
+    --ink-strong: #16132b;
+    --ink-body: #34304d;
+    --surface-page: #ffffff;
+    --surface-muted: #f5f4fa;
+    --surface-card: #ffffff;
+    --surface-inverse: var(--wx-ink);
+    --border-default: #e3e1ee;
+
+    --state-success: #0f7a52;
+    --state-warning: #8f5b00;
+    --state-danger: #c0262d;
+    --state-info: #4b33d6;
+
+    --font-family-primary: "Manrope Variable", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-family-heading: var(--font-family-primary);
+    --body-font-size: var(--font-size-base);
+
+    --button-radius: var(--border-radius-md);
+    --card-radius: var(--border-radius-lg);
+    --card-border: 1px solid var(--border-default);
+    --card-shadow: var(--elevation-sm);
+    --field-radius: var(--border-radius-md);
+    --nav-indicator: var(--wx-amber);
+}
+
+/* ---- Splash du back-office : construction du symbole Wx ---------------- */
+.wx-splash {
+    position: fixed; inset: 0; z-index: 100;
+    display: grid; place-items: center;
+    background: var(--wx-ink); color: var(--wx-violet-light);
+    transition: opacity 380ms var(--motion-ease), visibility 0s linear 380ms;
+    /* Sortie de secours sans JavaScript ou en cas d'erreur : disparition forcée à 3,5 s */
+    animation: wx-splash-out 300ms ease 3.5s forwards;
+}
+.wx-splash[data-done] { opacity: 0; visibility: hidden; pointer-events: none; }
+.wx-splash-inner { display: grid; justify-items: center; gap: 1rem; }
+.wx-splash svg { width: clamp(4.5rem, 14vw, 7rem); height: auto; overflow: visible; }
+.wx-splash path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.wx-splash .wx-w1 { animation: wx-draw 420ms var(--motion-ease) 80ms forwards; }
+.wx-splash .wx-w2 { animation: wx-draw 420ms var(--motion-ease) 80ms forwards; }
+.wx-splash .wx-x1 { animation: wx-draw 460ms var(--motion-ease) 480ms forwards; }
+.wx-splash .wx-x2 { animation: wx-draw 460ms var(--motion-ease) 600ms forwards; }
+.wx-splash .wx-mark { animation: wx-pop 420ms var(--motion-ease) 1050ms both; transform-origin: center; }
+.wx-splash-word { width: clamp(5.5rem, 16vw, 8rem); opacity: 0; animation: wx-rise 380ms var(--motion-ease) 1100ms forwards; fill: #fff; }
+.wx-splash-bar { width: 6rem; height: 2px; border-radius: 2px; background: rgb(255 255 255 / 12%); overflow: hidden; }
+.wx-splash-bar::after { content: ""; display: block; height: 100%; width: 40%; background: var(--wx-amber); animation: wx-load 1.1s ease-in-out infinite; }
+
+@keyframes wx-draw { to { stroke-dashoffset: 0; } }
+@keyframes wx-pop { 0% { transform: scale(1); } 45% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes wx-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes wx-load { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes wx-splash-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .wx-splash path { stroke-dasharray: none; stroke-dashoffset: 0; animation: none !important; }
+    .wx-splash .wx-mark, .wx-splash-word { animation: none !important; opacity: 1; }
+    .wx-splash-bar { display: none; }
+}
+
+/* ---- Interface d'administration : surfaces Web-X ------------------------ */
+.wx .wx-sidebar { background: var(--wx-ink); }
+.wx .admin-nav-link[aria-current="page"] { box-shadow: inset 2px 0 0 var(--wx-amber); }

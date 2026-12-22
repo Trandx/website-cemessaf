@@ -1,0 +1,335 @@
+/* ==========================================================================
+   WEB-X — SYSTÈME DE DESIGN CENTRALISÉ (jetons CSS)
+   --------------------------------------------------------------------------
+   Deux identités coexistent :
+     • l'ENTREPRISE CLIENTE (site public) : valeurs par défaut ci-dessous,
+       remplacées à l'exécution par le thème publié depuis le back-office
+       (Paramètres › Personnalisation du site) — aucun redéploiement requis ;
+     • WEB-X (back-office) : identité fixe définie dans webx.css (classe .wx).
+
+   Organisation :
+     1. Dimensions compactes (section 18 du cahier des charges)
+     2. Couleurs de l'entreprise cliente (modifiables depuis le back-office)
+     3. Couleurs dérivées (calculées automatiquement : ne pas modifier)
+     (les composants — boutons, champs, cartes… — sont dans app.css et ne lisent que ces jetons)
+     4. Variante sombre et variantes de palette
+     5. Raccordement à Tailwind CSS (@theme)
+
+   Règle : aucun composant ne définit de taille, d'espacement ou de couleur
+   arbitraire ; tout passe par ces variables.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. DIMENSIONS COMPACTES
+   -------------------------------------------------------------------------- */
+:root {
+    /* Espacements */
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.375rem;
+    --spacing-md: 0.5rem;
+    --spacing-lg: 0.75rem;
+    --spacing-xl: 1rem;
+    --spacing-2xl: 1.5rem;
+    --spacing-3xl: 2rem;
+
+    /* Unité des utilitaires Tailwind (p-4 = 4 × unité). 0.25rem = Tailwind standard ;
+       0.2rem = interface compacte. Modifier cette valeur densifie toute l'interface. */
+    --space-unit: 0.2rem;
+
+    /* Composants */
+    --card-padding: 0.75rem;
+    --section-gap: 1rem;
+    --component-gap: 0.5rem;
+    --space-gutter: clamp(0.75rem, 0.5rem + 1.2vw, 1.5rem);   /* marges latérales de page */
+    --space-section: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem); /* espacement vertical entre sections */
+    --container-max: 80rem;
+    --measure: 72ch;
+
+    /* Bordures */
+    --border-radius-sm: 0.25rem;
+    --border-radius-md: 0.375rem;
+    --border-radius-lg: 0.5rem;
+    --border-radius-xl: 0.75rem;
+    --border-radius-pill: 999px;
+
+    /* Typographie (échelle compacte) */
+    --font-size-xs: 0.6875rem;  /* 11 px */
+    --font-size-sm: 0.75rem;    /* 12 px */
+    --font-size-base: 0.8125rem;/* 13 px : interface */
+    --font-size-md: 0.875rem;   /* 14 px : texte courant du site public */
+    --font-size-lg: 1rem;       /* 16 px : articles, chapôs */
+    --font-size-xl: 1.25rem;    /* 20 px */
+    --font-size-h4: 1rem;
+    --font-size-h3: 1.125rem;
+    --font-size-h2: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
+    --font-size-h1: clamp(1.5rem, 1.15rem + 1.5vw, 2.25rem);
+    --font-size-display: clamp(1.875rem, 1.2rem + 2.9vw, 3.25rem);
+    --body-font-size: var(--font-size-md);
+
+    --font-weight-regular: 400;
+    --font-weight-medium: 550;
+    --font-weight-semibold: 650;
+    --font-weight-bold: 700;
+    --font-weight-heavy: 800;
+    --leading-tight: 1.12;
+    --leading-snug: 1.3;
+    --leading-body: 1.55;
+    --tracking-display: -0.02em;
+
+    /* Boutons, champs, menus déroulants : hauteur standard 2.5rem */
+    --button-height: 2.5rem;
+    --button-height-sm: 2rem;
+    --button-padding: 0.32rem 0.75rem;
+    --button-font-size: var(--font-size-base);
+    --button-font-weight: var(--font-weight-semibold);
+    --input-height: 2.5rem;
+    --input-padding: 0.32rem 0.55rem;
+    --input-font-size: var(--font-size-base);
+
+    /* Tableaux, onglets, badges, icônes */
+    --table-cell-padding: 0.4rem 0.6rem;
+    --tab-height: 2rem;
+    --badge-padding: 0.125rem 0.4rem;
+    --icon-size: 1rem;          /* 16 px (plage 14–18 px) */
+    --icon-size-sm: 0.875rem;   /* 14 px */
+    --icon-size-lg: 1.125rem;   /* 18 px */
+    --icon-stroke: 1.75;
+    --nav-height: 3.25rem;
+    --nav-link-padding: 0 0.55rem;
+    --modal-padding: 1rem;
+
+    /* Mouvement */
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-fast: 140ms;
+    --duration-base: 240ms;
+}
+
+/* Écrans tactiles : zones interactives d'au moins 44 px et champs à 16 px
+   (évite le zoom automatique de iOS) — la compacité ne nuit pas à l'ergonomie. */
+@media (pointer: coarse) {
+    :root {
+        --button-height: 2.75rem;
+        --button-height-sm: 2.5rem;
+        --input-height: 2.75rem;
+        --input-font-size: 1rem;
+        --tab-height: 2.5rem;
+        --nav-height: 3.5rem;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   2. COULEURS DE L'ENTREPRISE CLIENTE (valeurs par défaut : CEMESSAF)
+   Remplacées par le thème publié (balise <style> générée par ThemeService).
+   -------------------------------------------------------------------------- */
+:root {
+    --brand-primary: #0b5563;
+    --brand-secondary: #1f6f4a;
+    --brand-accent: #c0392b;
+    --brand-on-primary: #ffffff;
+    --brand-on-secondary: #ffffff;
+    --brand-on-accent: #ffffff;
+
+    --ink-strong: #10282e;        /* titres */
+    --ink-body: #263e43;          /* textes */
+    --surface-page: #ffffff;      /* arrière-plan */
+    --surface-muted: #f2f6f6;     /* surfaces secondaires */
+    --surface-card: #ffffff;      /* cartes */
+    --surface-inverse: #0a2e35;   /* pied de page, bandeaux sombres */
+    --border-default: #d3dfe0;    /* bordures */
+
+    --font-family-primary: "Atkinson Hyperlegible Next Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-family-heading: var(--font-family-primary);
+    --font-family-secondary: var(--font-family-primary);
+
+    /* Apparence des composants (pilotée par le back-office) */
+    --button-radius: var(--border-radius-pill);
+    --card-radius: var(--border-radius-lg);
+    --card-border: 1px solid var(--border-default);
+    --card-shadow: none;
+    --field-radius: var(--border-radius-md);
+
+    /* Couleurs officielles des plateformes (boutons de contact) — hors thème client */
+    --platform-whatsapp: #1c9e4b;
+    --platform-telegram: #1f8fc9;
+    --platform-messenger: #0866ff;
+    --platform-instagram: #c13584;
+    --platform-sms: #56676b;
+    --platform-other: #5d5d73;
+    --platform-facebook: #0866ff;
+    --platform-linkedin: #0a66c2;
+    --platform-x: #14171a;
+    --platform-youtube: #d41f1f;
+    --platform-tiktok: #161823;
+
+    --state-success: #1f6f4a;
+    --state-warning: #8a5a00;
+    --state-danger: #b42318;
+    --state-info: #0b5563;
+}
+
+/* --------------------------------------------------------------------------
+   3. COULEURS DÉRIVÉES — calculées à partir des couleurs ci-dessus
+   -------------------------------------------------------------------------- */
+:root,
+.wx,
+[data-theme="dark"] {
+    --brand-primary-strong: color-mix(in oklab, var(--brand-primary), black 24%);
+    --brand-primary-soft: color-mix(in oklab, var(--brand-primary) 12%, var(--surface-page));
+    --brand-secondary-soft: color-mix(in oklab, var(--brand-secondary) 12%, var(--surface-page));
+    --brand-accent-soft: color-mix(in oklab, var(--brand-accent) 12%, var(--surface-page));
+
+    --ink-muted: color-mix(in oklab, var(--ink-body) 82%, var(--surface-page));
+    --ink-link: var(--brand-primary);
+    --ink-inverse: #eef4f4;
+    --ink-inverse-muted: color-mix(in oklab, var(--ink-inverse) 68%, var(--surface-inverse));
+
+    --surface-sunken: color-mix(in oklab, var(--surface-muted), var(--ink-body) 6%);
+    --surface-overlay: color-mix(in oklab, var(--surface-inverse) 90%, transparent);
+    --border-strong: color-mix(in oklab, var(--border-default), var(--ink-body) 28%);
+    --border-inverse: rgb(255 255 255 / 14%);
+
+    --state-success-soft: color-mix(in oklab, var(--state-success) 12%, var(--surface-page));
+    --state-warning-soft: color-mix(in oklab, var(--state-warning) 13%, var(--surface-page));
+    --state-danger-soft: color-mix(in oklab, var(--state-danger) 11%, var(--surface-page));
+    --state-info-soft: color-mix(in oklab, var(--state-info) 11%, var(--surface-page));
+
+    --elevation-sm: 0 1px 2px color-mix(in oklab, var(--ink-strong) 10%, transparent);
+    --elevation-md: 0 6px 18px -10px color-mix(in oklab, var(--ink-strong) 35%, transparent);
+    --elevation-lg: 0 18px 40px -20px color-mix(in oklab, var(--ink-strong) 45%, transparent);
+    --card-shadow-hover: var(--elevation-md);
+
+    --focus-ring: 0 0 0 2px var(--surface-page), 0 0 0 4px var(--brand-primary);
+    --field-bg: var(--surface-page);
+    --field-border: var(--border-strong);
+    --field-border-focus: var(--brand-primary);
+    --nav-bg: color-mix(in oklab, var(--surface-page) 94%, transparent);
+    --nav-link: var(--ink-strong);
+    --nav-link-active: var(--brand-primary);
+    --nav-indicator: var(--brand-accent);
+
+    --carousel-radius: var(--card-radius);
+    --carousel-dot-size: 0.5rem;
+    --carousel-dot: var(--border-strong);
+    --carousel-dot-active: var(--brand-primary);
+    --carousel-interval: 6500;
+    --carousel-transition: 550ms;
+
+    /* Anciens noms conservés (compatibilité) */
+    --shape-radius-sm: var(--border-radius-sm);
+    --shape-radius-md: var(--border-radius-md);
+    --shape-radius-lg: var(--border-radius-lg);
+    --shape-radius-pill: var(--border-radius-pill);
+    --text-size-xs: var(--font-size-xs);
+    --text-size-sm: var(--font-size-sm);
+    --text-size-base: var(--font-size-base);
+    --text-size-lg: var(--font-size-lg);
+    --text-size-h4: var(--font-size-h4);
+    --text-size-h3: var(--font-size-h3);
+    --text-size-h2: var(--font-size-h2);
+    --text-size-h1: var(--font-size-h1);
+    --text-size-display: var(--font-size-display);
+}
+
+/* --------------------------------------------------------------------------
+   4. VARIANTE SOMBRE (prête) et variantes de palette
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+    --brand-primary: #5fb3c2;
+    --brand-on-primary: #ffffff;
+    --brand-secondary: #6cc196;
+    --brand-accent: #ef7a6d;
+    --surface-page: #071c20;
+    --surface-muted: #0b252a;
+    --surface-card: #0d282e;
+    --surface-inverse: #04120f;
+    --ink-strong: #eef4f4;
+    --ink-body: #cfdcdd;
+    --border-default: #1d3f46;
+    color-scheme: dark;
+}
+
+[data-palette="ocean"] {
+    --brand-primary: #1d4e89;
+}
+
+/* --------------------------------------------------------------------------
+   5. RACCORDEMENT À TAILWIND CSS
+   Palette Tailwind par défaut désactivée : seules les couleurs du thème existent.
+   -------------------------------------------------------------------------- */
+@theme inline {
+    --spacing: var(--space-unit);
+
+    --color-*: initial;
+    --color-transparent: transparent;
+    --color-current: currentColor;
+    --color-white: #ffffff;
+    --color-black: #000000;
+
+    --color-primary: var(--brand-primary);
+    --color-primary-strong: var(--brand-primary-strong);
+    --color-primary-soft: var(--brand-primary-soft);
+    --color-on-primary: var(--brand-on-primary);
+    --color-secondary: var(--brand-secondary);
+    --color-secondary-soft: var(--brand-secondary-soft);
+    --color-on-secondary: var(--brand-on-secondary);
+    --color-accent: var(--brand-accent);
+    --color-accent-soft: var(--brand-accent-soft);
+    --color-on-accent: var(--brand-on-accent);
+
+    --color-page: var(--surface-page);
+    --color-muted: var(--surface-muted);
+    --color-sunken: var(--surface-sunken);
+    --color-card: var(--surface-card);
+    --color-inverse: var(--surface-inverse);
+    --color-overlay: var(--surface-overlay);
+
+    --color-strong: var(--ink-strong);
+    --color-body: var(--ink-body);
+    --color-subtle: var(--ink-muted);
+    --color-on-inverse: var(--ink-inverse);
+    --color-on-inverse-muted: var(--ink-inverse-muted);
+
+    --color-line: var(--border-default);
+    --color-line-strong: var(--border-strong);
+    --color-line-inverse: var(--border-inverse);
+
+    --color-success: var(--state-success);
+    --color-success-soft: var(--state-success-soft);
+    --color-warning: var(--state-warning);
+    --color-warning-soft: var(--state-warning-soft);
+    --color-danger: var(--state-danger);
+    --color-danger-soft: var(--state-danger-soft);
+    --color-info: var(--state-info);
+    --color-info-soft: var(--state-info-soft);
+
+    --font-sans: var(--font-family-primary);
+    --font-heading: var(--font-family-heading);
+    --font-secondary: var(--font-family-secondary);
+
+    --text-xs: var(--font-size-xs);
+    --text-sm: var(--font-size-sm);
+    --text-base: var(--font-size-base);
+    --text-md: var(--font-size-md);
+    --text-lg: var(--font-size-lg);
+    --text-xl: var(--font-size-xl);
+    --text-h4: var(--font-size-h4);
+    --text-h3: var(--font-size-h3);
+    --text-h2: var(--font-size-h2);
+    --text-h1: var(--font-size-h1);
+    --text-display: var(--font-size-display);
+
+    --radius-sm: var(--border-radius-sm);
+    --radius-md: var(--border-radius-md);
+    --radius-lg: var(--border-radius-lg);
+    --radius-xl: var(--border-radius-xl);
+    --radius-card: var(--card-radius);
+    --radius-field: var(--field-radius);
+    --radius-pill: var(--border-radius-pill);
+
+    --shadow-sm: var(--elevation-sm);
+    --shadow-md: var(--elevation-md);
+    --shadow-lg: var(--elevation-lg);
+
+    --container-site: var(--container-max);
+    --ease-out: var(--motion-ease);
+}
