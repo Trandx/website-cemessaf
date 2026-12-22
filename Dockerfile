@@ -7,6 +7,13 @@ ARG NODE_VERSION=24
 # --- Base: PHP-FPM + Nginx, listens on 8080 as www-data ---
 FROM serversideup/php:${PHP_VERSION}-fpm-nginx AS base
 USER root
+# Debian security fixes published since the base image was built.
+# Change this date to force a fresh upgrade when a scan reports a new CVE.
+ARG SECURITY_REFRESH=2026-12-22
+RUN echo "Security refresh: ${SECURITY_REFRESH}" \
+    && apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -o Dpkg::Options::=--force-confold \
+    && rm -rf /var/lib/apt/lists/*
 # Already in the image: opcache, pcntl, pdo_mysql, pdo_pgsql, redis, zip.
 RUN install-php-extensions bcmath gd intl
 WORKDIR /var/www/html
@@ -28,7 +35,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY --from=vendor /var/www/html ./
 # VITE_* values are baked into the JS at build time. Never put secrets here.
-ARG VITE_APP_NAME=Laravel
+ARG VITE_APP_NAME=CEMESSAF
 RUN npm run build
 
 # --- Final image: shared by app, queue and scheduler ---
