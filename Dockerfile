@@ -39,6 +39,9 @@ RUN corepack enable pnpm
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml* ./
 RUN pnpm install --frozen-lockfile
 COPY --from=vendor /var/www/html ./
+# Updates packages within the ranges allowed by package.json.
+# Must stay after the COPY above, which would overwrite the updated lock file.
+RUN pnpm update
 # VITE_* values are baked into the JS at build time. Never put secrets here.
 ARG VITE_APP_NAME=CEMESSAF
 RUN pnpm run build
