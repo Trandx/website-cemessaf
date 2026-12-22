@@ -9,7 +9,7 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4.1",
         "laravel/framework": "^12.0",
         "league/flysystem-aws-s3-v3": "^3.0"
     },
@@ -40,12 +40,12 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
             "@php artisan migrate --force",
-            "npm install",
-            "npm run build"
+            "pnpm install",
+            "pnpm run build"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "npx concurrently -c \"#93c5fd,#c4b5fd,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --queue=social,notifications,default --tries=1\" \"npm run dev\" --names=server,queue,vite --kill-others"
+            "pnpm exec concurrently -c \"#93c5fd,#c4b5fd,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --queue=social,notifications,default --tries=1\" \"pnpm run dev\" --names=server,queue,vite --kill-others"
         ],
         "test": [
             "@php artisan config:clear --ansi",
@@ -78,7 +78,7 @@
     "config": {
         "optimize-autoloader": true,
         "platform": {
-            "php": "8.3.38"
+            "php": "8.4.1"
         },
         "preferred-install": "dist",
         "sort-packages": true,

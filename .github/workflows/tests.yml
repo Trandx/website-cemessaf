@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4', '8.5']
+        php: ['8.4', '8.5']
     services:
       postgres:
         image: postgres:16
@@ -24,11 +24,13 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: pdo_pgsql, gd, intl, fileinfo, exif
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: pnpm
       - run: composer install --no-interaction --prefer-dist
-      - run: npm ci && npm run build
+      - run: pnpm install --frozen-lockfile && pnpm run build
       - run: cp .env.example .env && php artisan key:generate
       - name: Tests PHPUnit (PostgreSQL) — toute dépréciation PHP fait échouer
         run: php artisan test
@@ -46,4 +48,4 @@ jobs:
         env:
           WEBX_STRICT_DEPRECATIONS: 1
       - name: Audit de sécurité des dépendances
-        run: composer audit && npm audit --omit=dev
+        run: composer audit && pnpm audit --prod
