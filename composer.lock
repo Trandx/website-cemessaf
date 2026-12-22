@@ -5974,7 +5974,7 @@
     "packages-dev": [
         {
             "name": "fakerphp/faker",
-            "version": "1.24.1",
+            "version": "v1.24.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/FakerPHP/Faker.git",
@@ -6009,21 +6009,12 @@
                 "ext-mbstring": "Required for multibyte Unicode string functionality."
             },
             "type": "library",
-            "extra": {
-                "_mirror_tag": "v1.24.1",
-                "_mirror_repo": "FakerPHP/Faker"
-            },
             "autoload": {
                 "psr-4": {
                     "Faker\\": "src/Faker/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Faker\\Test\\": "test/Faker/",
-                    "Faker\\Test\\Fixture\\": "test/Fixture/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -6037,20 +6028,26 @@
                 "data",
                 "faker",
                 "fixtures"
-            ]
+            ],
+            "support": {
+                "issues": "https://github.com/FakerPHP/Faker/issues",
+                "source": "https://github.com/FakerPHP/Faker/tree/v1.24.1"
+            },
+            "time": "2024-11-21T13:46:39+00:00",
+            "published-time": "2024-11-21T13:47:18+00:00"
         },
         {
             "name": "filp/whoops",
-            "version": "2.19.4",
+            "version": "2.19.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filp/whoops.git",
-                "reference": "288a6cf33ce1fc97118b5e04e8c9ab0b59d261fb"
+                "reference": "02574d08703aa9999b33dd91e847804fd149167a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filp/whoops/zipball/288a6cf33ce1fc97118b5e04e8c9ab0b59d261fb",
-                "reference": "288a6cf33ce1fc97118b5e04e8c9ab0b59d261fb",
+                "url": "https://api.github.com/repos/filp/whoops/zipball/02574d08703aa9999b33dd91e847804fd149167a",
+                "reference": "02574d08703aa9999b33dd91e847804fd149167a",
                 "shasum": ""
             },
             "require": {
@@ -6070,28 +6067,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-master": "2.7-dev"
-                },
-                "_mirror_tag": "2.19.4",
-                "_mirror_repo": "filp/whoops"
+                }
             },
             "autoload": {
                 "psr-4": {
                     "Whoops\\": "src/Whoops/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Whoops\\": "tests/Whoops/"
-                }
-            },
-            "scripts": {
-                "demo": [
-                    "php -S localhost:8000 ./examples/example.php"
-                ],
-                "test": [
-                    "phpunit --testdox tests"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -6111,11 +6094,23 @@
                 "library",
                 "throwable",
                 "whoops"
-            ]
+            ],
+            "support": {
+                "issues": "https://github.com/filp/whoops/issues",
+                "source": "https://github.com/filp/whoops/tree/2.19.5"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/denis-sokolov",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-12-14T00:10:13+00:00",
+            "published-time": "2026-12-14T00:10:49+00:00"
         },
         {
             "name": "hamcrest/hamcrest-php",
-            "version": "3.0.0",
+            "version": "v3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hamcrest/hamcrest-php.git",
@@ -6147,28 +6142,27 @@
             "extra": {
                 "branch-alias": {
                     "dev-master": "3.0-dev"
-                },
-                "_mirror_tag": "v3.0.0",
-                "_mirror_repo": "hamcrest/hamcrest-php"
+                }
             },
             "autoload": {
                 "classmap": [
                     "hamcrest"
                 ]
             },
-            "autoload-dev": {
-                "classmap": [
-                    "tests",
-                    "generator"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
             "description": "This is the PHP port of Hamcrest Matchers",
             "keywords": [
                 "test"
-            ]
+            ],
+            "support": {
+                "issues": "https://github.com/hamcrest/hamcrest-php/issues",
+                "source": "https://github.com/hamcrest/hamcrest-php/tree/v3.0.0"
+            },
+            "time": "2026-03-17T11:56:53+00:00",
+            "published-time": "2026-06-16T10:52:40+00:00"
         },
         {
             "name": "mockery/mockery",
@@ -6196,94 +6190,16 @@
                 "symplify/easy-coding-standard": "^13.2.17"
             },
             "type": "library",
-            "extra": {
-                "_mirror_tag": "1.6.15",
-                "_mirror_repo": "mockery/mockery"
-            },
             "autoload": {
-                "psr-4": {
-                    "Mockery\\": "library/Mockery"
-                },
                 "files": [
                     "library/helpers.php",
                     "library/Mockery.php"
-                ]
-            },
-            "autoload-dev": {
+                ],
                 "psr-4": {
-                    "Tests\\Unit\\": "tests/Unit"
-                },
-                "files": [
-                    "tests/Bootstrap.php"
-                ],
-                "exclude-from-classmap": [
-                    "tests/Fixture"
-                ]
+                    "Mockery\\": "library/Mockery"
+                }
             },
-            "scripts": {
-                "check": [
-                    "@composer validate",
-                    "@psalm:baseline",
-                    "@test"
-                ],
-                "disableProcessTimeout": [
-                    "Composer\\Config::disableProcessTimeout"
-                ],
-                "docs": [
-                    "tools/phpdocumentor -d library -t docs/api"
-                ],
-                "ecs": [
-                    "@ecs:fix",
-                    "@ecs:check"
-                ],
-                "ecs:check": [
-                    "ecs check --clear-cache || true"
-                ],
-                "ecs:fix": [
-                    "ecs check --clear-cache --fix"
-                ],
-                "phive": [
-                    "@disableProcessTimeout",
-                    "tools/phive update --force-accept-unsigned",
-                    "tools/phive purge"
-                ],
-                "phpunit": [
-                    "@xdebug",
-                    "@disableProcessTimeout",
-                    "vendor/bin/phpunit --do-not-cache-result --colors=always"
-                ],
-                "psalm": [
-                    "@disableProcessTimeout",
-                    "tools/psalm --no-cache --threads=1"
-                ],
-                "psalm:alter": [
-                    "@psalm --allow-backwards-incompatible-changes=false --alter --safe-types"
-                ],
-                "psalm:baseline": [
-                    "@psalm --no-diff --set-baseline=psalm-baseline.xml"
-                ],
-                "psalm:dry-run": [
-                    "@psalm:alter --dry-run --issues=all"
-                ],
-                "psalm:fix": [
-                    "@psalm:alter --issues=UnnecessaryVarAnnotation"
-                ],
-                "psalm:security": [
-                    "@psalm --no-diff --taint-analysis"
-                ],
-                "psalm:shepherd": [
-                    "@psalm --no-diff --output-format=github --shepherd --stats"
-                ],
-                "test": [
-                    "@phpunit",
-                    "@psalm:baseline",
-                    "@psalm:security",
-                    "@psalm:dry-run"
-                ],
-                "xdebug": [
-                    "@putenv XDEBUG_MODE=coverage"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -6310,24 +6226,26 @@
             "description": "Mockery is a simple yet flexible PHP mock object framework",
             "homepage": "https://github.com/mockery/mockery",
             "keywords": [
-                "bdd",
+                "BDD",
+                "TDD",
                 "library",
                 "mock",
                 "mock objects",
                 "mockery",
                 "stub",
-                "tdd",
                 "test",
                 "test double",
                 "testing"
             ],
             "support": {
-                "issues": "https://github.com/mockery/mockery/issues",
-                "source": "https://github.com/mockery/mockery",
                 "docs": "https://docs.mockery.io/",
+                "issues": "https://github.com/mockery/mockery/issues",
                 "rss": "https://github.com/mockery/mockery/releases.atom",
-                "security": "https://github.com/mockery/mockery/security/advisories"
-            }
+                "security": "https://github.com/mockery/mockery/security/advisories",
+                "source": "https://github.com/mockery/mockery"
+            },
+            "time": "2026-08-19T19:37:52+00:00",
+            "published-time": "2026-08-19T19:38:57+00:00"
         },
         {
             "name": "myclabs/deep-copy",
@@ -6357,24 +6275,15 @@
                 "phpunit/phpunit": "^7.5.20 || ^8.5.23 || ^9.5.13"
             },
             "type": "library",
-            "extra": {
-                "_mirror_tag": "1.14.0",
-                "_mirror_repo": "myclabs/DeepCopy"
-            },
             "autoload": {
-                "psr-4": {
-                    "DeepCopy\\": "src/DeepCopy/"
-                },
                 "files": [
                     "src/DeepCopy/deep_copy.php"
-                ]
-            },
-            "autoload-dev": {
+                ],
                 "psr-4": {
-                    "DeepCopyTest\\": "tests/DeepCopyTest/",
-                    "DeepCopy\\": "fixtures/"
+                    "DeepCopy\\": "src/DeepCopy/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -6385,19 +6294,31 @@
                 "duplicate",
                 "object",
                 "object graph"
-            ]
+            ],
+            "support": {
+                "issues": "https://github.com/myclabs/DeepCopy/issues",
+                "source": "https://github.com/myclabs/DeepCopy/tree/1.14.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/mnapoli",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-08-11T10:17:44+00:00",
+            "published-time": "2026-08-11T10:29:20+00:00"
         },
         {
             "name": "nikic/php-parser",
-            "version": "5.10.0",
+            "version": "v5.10.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/nikic/php-parser.git",
+                "url": "https://github.com/nikic/PHP-Parser.git",
                 "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nikic/php-parser/zipball/95d3450d7b8421795182fb4e310aa3c949423fa7",
+                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/95d3450d7b8421795182fb4e310aa3c949423fa7",
                 "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7",
                 "shasum": ""
             },
@@ -6417,20 +6338,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-master": "5.x-dev"
-                },
-                "_mirror_tag": "v5.10.0",
-                "_mirror_repo": "nikic/php-parser"
+                }
             },
             "autoload": {
                 "psr-4": {
                     "PhpParser\\": "lib/PhpParser"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "PhpParser\\": "test/PhpParser/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -6443,20 +6358,26 @@
             "keywords": [
                 "parser",
                 "php"
-            ]
+            ],
+            "support": {
+                "issues": "https://github.com/nikic/PHP-Parser/issues",
+                "source": "https://github.com/nikic/PHP-Parser/tree/v5.10.0"
+            },
+            "time": "2026-11-28T17:47:43+00:00",
+            "published-time": "2026-11-28T17:48:41+00:00"
         },
         {
             "name": "nunomaduro/collision",
-            "version": "8.9.6",
+            "version": "v8.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nunomaduro/collision.git",
-                "reference": "68806f9257968f23775bee62970cb90925b79d51"
+                "reference": "53f370ed010d1f6f3efabbc7b071ad4d66815e36"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nunomaduro/collision/zipball/68806f9257968f23775bee62970cb90925b79d51",
-                "reference": "68806f9257968f23775bee62970cb90925b79d51",
+                "url": "https://api.github.com/repos/nunomaduro/collision/zipball/53f370ed010d1f6f3efabbc7b071ad4d66815e36",
+                "reference": "53f370ed010d1f6f3efabbc7b071ad4d66815e36",
                 "shasum": ""
             },
             "require": {
@@ -6487,56 +6408,17 @@
                 },
                 "branch-alias": {
                     "dev-8.x": "8.x-dev"
-                },
-                "_mirror_tag": "v8.9.6",
-                "_mirror_repo": "nunomaduro/collision"
-            },
-            "autoload": {
-                "psr-4": {
-                    "NunoMaduro\\Collision\\": "src/"
-                },
-                "files": [
-                    "./src/Adapters/Phpunit/Autoload.php"
-                ]
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Tests\\Printer\\": "tests/Printer",
-                    "Tests\\Unit\\": "tests/Unit",
-                    "Tests\\FakeProgram\\": "tests/FakeProgram",
-                    "Tests\\": "tests/LaravelApp/tests",
-                    "App\\": "tests/LaravelApp/app/"
                 }
             },
-            "scripts": {
-                "post-update-cmd": [
-                    "@fix:pdo-constant"
+            "autoload": {
+                "files": [
+                    "./src/Adapters/Phpunit/Autoload.php"
                 ],
-                "fix:pdo-constant": [
-                    "@php scripts/fix-pdo-constant.php"
-                ],
-                "lint": [
-                    "pint -v"
-                ],
-                "test:lint": [
-                    "pint --test -v"
-                ],
-                "test:types": [
-                    "phpstan analyse --ansi"
-                ],
-                "test:unit:phpunit": [
-                    "XDEBUG_MODE=coverage phpunit --colors=always"
-                ],
-                "test:unit:pest": [
-                    "XDEBUG_MODE=coverage pest --colors=always"
-                ],
-                "test": [
-                    "@test:lint",
-                    "@test:types",
-                    "@test:unit:phpunit",
-                    "@test:unit:pest"
-                ]
+                "psr-4": {
+                    "NunoMaduro\\Collision\\": "src/"
+                }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -6563,7 +6445,23 @@
             "support": {
                 "issues": "https://github.com/nunomaduro/collision/issues",
                 "source": "https://github.com/nunomaduro/collision"
-            }
+            },
+            "funding": [
+                {
+                    "url": "https://www.paypal.com/paypalme/enunomaduro",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/nunomaduro",
+                    "type": "github"
+                },
+                {
+                    "url": "https://www.patreon.com/nunomaduro",
+                    "type": "patreon"
+                }
+            ],
+            "time": "2026-12-18T18:38:12+00:00",
+            "published-time": "2026-12-21T15:59:09+00:00"
         },
         {
             "name": "phar-io/manifest",
@@ -6591,15 +6489,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-master": "2.0.x-dev"
-                },
-                "_mirror_tag": "2.0.4",
-                "_mirror_repo": "phar-io/manifest"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -6622,8 +6519,17 @@
             ],
             "description": "Component for reading phar.io manifest information from a PHP Archive (PHAR)",
             "support": {
-                "issues": "https://github.com/phar-io/manifest/issues"
-            }
+                "issues": "https://github.com/phar-io/manifest/issues",
+                "source": "https://github.com/phar-io/manifest/tree/2.0.4"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/theseer",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-03-03T12:33:53+00:00",
+            "published-time": "2024-03-03T12:39:44+00:00"
         },
         {
             "name": "phar-io/version",
@@ -6643,15 +6549,12 @@
                 "php": "^7.2 || ^8.0"
             },
             "type": "library",
-            "extra": {
-                "_mirror_tag": "3.2.1",
-                "_mirror_repo": "phar-io/version"
-            },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -6674,8 +6577,11 @@
             ],
             "description": "Library for handling version information and constraints",
             "support": {
-                "issues": "https://github.com/phar-io/version/issues"
-            }
+                "issues": "https://github.com/phar-io/version/issues",
+                "source": "https://github.com/phar-io/version/tree/3.2.1"
+            },
+            "time": "2022-02-21T01:04:05+00:00",
+            "published-time": "2022-02-21T01:04:30+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
@@ -6717,20 +6623,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "11.0.x-dev"
-                },
-                "_mirror_tag": "11.0.12",
-                "_mirror_repo": "sebastianbergmann/php-code-coverage"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
-            "autoload-dev": {
-                "classmap": [
-                    "tests/"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -6750,8 +6650,29 @@
             ],
             "support": {
                 "issues": "https://github.com/sebastianbergmann/php-code-coverage/issues",
-                "security": "https://github.com/sebastianbergmann/php-code-coverage/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/php-code-coverage/security/policy",
+                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/11.0.12"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                },
+                {
+                    "url": "https://liberapay.com/sebastianbergmann",
+                    "type": "liberapay"
+                },
+                {
+                    "url": "https://thanks.dev/u/gh/sebastianbergmann",
+                    "type": "thanks_dev"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/phpunit/php-code-coverage",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2025-12-24T07:01:01+00:00",
+            "published-time": "2025-12-24T07:02:33+00:00"
         },
         {
             "name": "phpunit/php-file-iterator",
@@ -6777,15 +6698,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "5.1-dev"
-                },
-                "_mirror_tag": "5.1.1",
-                "_mirror_repo": "sebastianbergmann/php-file-iterator"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -6804,8 +6724,29 @@
             ],
             "support": {
                 "issues": "https://github.com/sebastianbergmann/php-file-iterator/issues",
-                "security": "https://github.com/sebastianbergmann/php-file-iterator/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/php-file-iterator/security/policy",
+                "source": "https://github.com/sebastianbergmann/php-file-iterator/tree/5.1.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                },
+                {
+                    "url": "https://liberapay.com/sebastianbergmann",
+                    "type": "liberapay"
+                },
+                {
+                    "url": "https://thanks.dev/u/gh/sebastianbergmann",
+                    "type": "thanks_dev"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/phpunit/php-file-iterator",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-02-02T13:52:54+00:00",
+            "published-time": "2026-02-02T13:54:13+00:00"
         },
         {
             "name": "phpunit/php-invoker",
@@ -6835,20 +6776,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "5.0-dev"
-                },
-                "_mirror_tag": "5.0.1",
-                "_mirror_repo": "sebastianbergmann/php-invoker"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
-            "autoload-dev": {
-                "classmap": [
-                    "tests/_fixture/"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -6866,8 +6801,17 @@
             ],
             "support": {
                 "issues": "https://github.com/sebastianbergmann/php-invoker/issues",
-                "security": "https://github.com/sebastianbergmann/php-invoker/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/php-invoker/security/policy",
+                "source": "https://github.com/sebastianbergmann/php-invoker/tree/5.0.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-07-03T05:07:44+00:00",
+            "published-time": "2024-07-03T05:07:59+00:00"
         },
         {
             "name": "phpunit/php-text-template",
@@ -6893,15 +6837,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "4.0-dev"
-                },
-                "_mirror_tag": "4.0.1",
-                "_mirror_repo": "sebastianbergmann/php-text-template"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -6919,8 +6862,17 @@
             ],
             "support": {
                 "issues": "https://github.com/sebastianbergmann/php-text-template/issues",
-                "security": "https://github.com/sebastianbergmann/php-text-template/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/php-text-template/security/policy",
+                "source": "https://github.com/sebastianbergmann/php-text-template/tree/4.0.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-07-03T05:08:43+00:00",
+            "published-time": "2024-07-03T05:08:52+00:00"
         },
         {
             "name": "phpunit/php-timer",
@@ -6946,15 +6898,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "7.0-dev"
-                },
-                "_mirror_tag": "7.0.1",
-                "_mirror_repo": "sebastianbergmann/php-timer"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -6972,8 +6923,17 @@
             ],
             "support": {
                 "issues": "https://github.com/sebastianbergmann/php-timer/issues",
-                "security": "https://github.com/sebastianbergmann/php-timer/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/php-timer/security/policy",
+                "source": "https://github.com/sebastianbergmann/php-timer/tree/7.0.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-07-03T05:09:35+00:00",
+            "published-time": "2024-07-03T05:09:48+00:00"
         },
         {
             "name": "phpunit/phpunit",
@@ -7028,62 +6988,17 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "11.5-dev"
-                },
-                "_mirror_tag": "11.5.58",
-                "_mirror_repo": "sebastianbergmann/phpunit"
+                }
             },
             "autoload": {
-                "classmap": [
-                    "src/"
-                ],
                 "files": [
                     "src/Framework/Assert/Functions.php"
-                ]
-            },
-            "autoload-dev": {
-                "classmap": [
-                    "tests/_files"
                 ],
-                "files": [
-                    "tests/_files/deprecation-trigger/trigger_deprecation.php",
-                    "tests/unit/Event/AbstractEventTestCase.php",
-                    "tests/unit/Framework/MockObject/TestDoubleTestCase.php",
-                    "tests/unit/Metadata/Parser/AnnotationParserTestCase.php",
-                    "tests/unit/Metadata/Parser/AttributeParserTestCase.php",
-                    "tests/unit/Framework/Assert/assertContainsOnlyArrayTest.php",
-                    "tests/unit/Framework/Assert/assertContainsOnlyBoolTest.php",
-                    "tests/unit/Framework/Assert/assertContainsOnlyCallableTest.php",
-                    "tests/unit/Framework/Assert/assertContainsOnlyFloatTest.php",
-                    "tests/unit/Framework/Assert/assertContainsOnlyInstancesOfTest.php",
-                    "tests/unit/Framework/Assert/assertContainsOnlyIntTest.php",
-                    "tests/unit/Framework/Assert/assertContainsOnlyIterableTest.php",
-                    "tests/unit/Framework/Assert/assertContainsOnlyNullTest.php",
-                    "tests/unit/Framework/Assert/assertContainsOnlyNumericTest.php",
-                    "tests/unit/Framework/Assert/assertContainsOnlyObjectTest.php",
-                    "tests/unit/Framework/Assert/assertContainsOnlyResourceTest.php",
-                    "tests/unit/Framework/Assert/assertContainsOnlyClosedResourceTest.php",
-                    "tests/unit/Framework/Assert/assertContainsOnlyScalarTest.php",
-                    "tests/unit/Framework/Assert/assertContainsOnlyStringTest.php",
-                    "tests/unit/Framework/Assert/assertDirectoryExistsTest.php",
-                    "tests/unit/Framework/Assert/assertFileExistsTest.php",
-                    "tests/unit/Framework/Assert/assertIsNumericTest.php",
-                    "tests/unit/Framework/Assert/assertIsObjectTest.php",
-                    "tests/unit/Framework/Assert/assertIsReadableTest.php",
-                    "tests/unit/Framework/Assert/assertIsResourceTest.php",
-                    "tests/unit/Framework/Assert/assertIsScalarTest.php",
-                    "tests/unit/Framework/Assert/assertIsStringTest.php",
-                    "tests/unit/Framework/Assert/assertIsWritableTest.php",
-                    "tests/unit/Framework/Assert/assertMatchesRegularExpressionTest.php",
-                    "tests/unit/Framework/Assert/assertNullTest.php",
-                    "tests/unit/Framework/Assert/assertSameSizeTest.php",
-                    "tests/unit/Framework/Assert/assertSameTest.php",
-                    "tests/_files/CoverageNamespacedFunctionTest.php",
-                    "tests/_files/CoveredFunction.php",
-                    "tests/_files/Generator.php",
-                    "tests/_files/NamespaceCoveredFunction.php",
-                    "tests/end-to-end/_files/listing-tests-and-groups/ExampleAbstractTestCase.php"
+                "classmap": [
+                    "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7103,14 +7018,17 @@
             ],
             "support": {
                 "issues": "https://github.com/sebastianbergmann/phpunit/issues",
-                "security": "https://github.com/sebastianbergmann/phpunit/security/policy"
+                "security": "https://github.com/sebastianbergmann/phpunit/security/policy",
+                "source": "https://github.com/sebastianbergmann/phpunit/tree/11.5.58"
             },
             "funding": [
                 {
-                    "type": "other",
-                    "url": "https://phpunit.de/sponsoring.html"
+                    "url": "https://phpunit.de/sponsoring.html",
+                    "type": "other"
                 }
-            ]
+            ],
+            "time": "2026-11-13T11:08:08+00:00",
+            "published-time": "2026-11-13T11:09:01+00:00"
         },
         {
             "name": "sebastian/cli-parser",
@@ -7136,15 +7054,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "3.0-dev"
-                },
-                "_mirror_tag": "3.0.2",
-                "_mirror_repo": "sebastianbergmann/cli-parser"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7159,8 +7076,17 @@
             "homepage": "https://github.com/sebastianbergmann/cli-parser",
             "support": {
                 "issues": "https://github.com/sebastianbergmann/cli-parser/issues",
-                "security": "https://github.com/sebastianbergmann/cli-parser/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/cli-parser/security/policy",
+                "source": "https://github.com/sebastianbergmann/cli-parser/tree/3.0.2"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-07-03T04:41:36+00:00",
+            "published-time": "2024-07-03T04:42:56+00:00"
         },
         {
             "name": "sebastian/code-unit",
@@ -7186,25 +7112,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "3.0-dev"
-                },
-                "_mirror_tag": "3.0.3",
-                "_mirror_repo": "sebastianbergmann/code-unit"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
-            "autoload-dev": {
-                "classmap": [
-                    "tests/_fixture"
-                ],
-                "files": [
-                    "tests/_fixture/file_with_multiple_code_units.php",
-                    "tests/_fixture/function.php",
-                    "tests/_fixture/issue_9.php"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7219,8 +7134,17 @@
             "homepage": "https://github.com/sebastianbergmann/code-unit",
             "support": {
                 "issues": "https://github.com/sebastianbergmann/code-unit/issues",
-                "security": "https://github.com/sebastianbergmann/code-unit/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/code-unit/security/policy",
+                "source": "https://github.com/sebastianbergmann/code-unit/tree/3.0.3"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
+            "time": "2025-03-19T07:56:08+00:00",
+            "published-time": "2025-03-19T07:56:37+00:00"
         },
         {
             "name": "sebastian/code-unit-reverse-lookup",
@@ -7246,15 +7170,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "4.0-dev"
-                },
-                "_mirror_tag": "4.0.1",
-                "_mirror_repo": "sebastianbergmann/code-unit-reverse-lookup"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7268,8 +7191,17 @@
             "homepage": "https://github.com/sebastianbergmann/code-unit-reverse-lookup/",
             "support": {
                 "issues": "https://github.com/sebastianbergmann/code-unit-reverse-lookup/issues",
-                "security": "https://github.com/sebastianbergmann/code-unit-reverse-lookup/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/code-unit-reverse-lookup/security/policy",
+                "source": "https://github.com/sebastianbergmann/code-unit-reverse-lookup/tree/4.0.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-07-03T04:45:54+00:00",
+            "published-time": "2024-07-03T04:46:11+00:00"
         },
         {
             "name": "sebastian/comparator",
@@ -7302,20 +7234,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "6.3-dev"
-                },
-                "_mirror_tag": "6.3.3",
-                "_mirror_repo": "sebastianbergmann/comparator"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
-            "autoload-dev": {
-                "classmap": [
-                    "tests/_fixture"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7346,8 +7272,29 @@
             ],
             "support": {
                 "issues": "https://github.com/sebastianbergmann/comparator/issues",
-                "security": "https://github.com/sebastianbergmann/comparator/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/comparator/security/policy",
+                "source": "https://github.com/sebastianbergmann/comparator/tree/6.3.3"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                },
+                {
+                    "url": "https://liberapay.com/sebastianbergmann",
+                    "type": "liberapay"
+                },
+                {
+                    "url": "https://thanks.dev/u/gh/sebastianbergmann",
+                    "type": "thanks_dev"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/sebastian/comparator",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-01-24T09:26:40+00:00",
+            "published-time": "2026-01-24T09:27:07+00:00"
         },
         {
             "name": "sebastian/complexity",
@@ -7374,15 +7321,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "4.0-dev"
-                },
-                "_mirror_tag": "4.0.1",
-                "_mirror_repo": "sebastianbergmann/complexity"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7397,8 +7343,17 @@
             "homepage": "https://github.com/sebastianbergmann/complexity",
             "support": {
                 "issues": "https://github.com/sebastianbergmann/complexity/issues",
-                "security": "https://github.com/sebastianbergmann/complexity/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/complexity/security/policy",
+                "source": "https://github.com/sebastianbergmann/complexity/tree/4.0.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-07-03T04:49:50+00:00",
+            "published-time": "2024-07-03T04:50:20+00:00"
         },
         {
             "name": "sebastian/diff",
@@ -7425,20 +7380,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "6.0-dev"
-                },
-                "_mirror_tag": "6.0.2",
-                "_mirror_repo": "sebastianbergmann/diff"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
-            "autoload-dev": {
-                "classmap": [
-                    "tests/"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7462,8 +7411,17 @@
             ],
             "support": {
                 "issues": "https://github.com/sebastianbergmann/diff/issues",
-                "security": "https://github.com/sebastianbergmann/diff/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/diff/security/policy",
+                "source": "https://github.com/sebastianbergmann/diff/tree/6.0.2"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-07-03T04:53:05+00:00",
+            "published-time": "2024-07-03T04:53:18+00:00"
         },
         {
             "name": "sebastian/environment",
@@ -7492,15 +7450,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "7.2-dev"
-                },
-                "_mirror_tag": "7.2.1",
-                "_mirror_repo": "sebastianbergmann/environment"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7513,14 +7470,35 @@
             "description": "Provides functionality to handle HHVM/PHP environments",
             "homepage": "https://github.com/sebastianbergmann/environment",
             "keywords": [
+                "Xdebug",
                 "environment",
-                "hhvm",
-                "xdebug"
+                "hhvm"
             ],
             "support": {
                 "issues": "https://github.com/sebastianbergmann/environment/issues",
-                "security": "https://github.com/sebastianbergmann/environment/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/environment/security/policy",
+                "source": "https://github.com/sebastianbergmann/environment/tree/7.2.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                },
+                {
+                    "url": "https://liberapay.com/sebastianbergmann",
+                    "type": "liberapay"
+                },
+                {
+                    "url": "https://thanks.dev/u/gh/sebastianbergmann",
+                    "type": "thanks_dev"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/sebastian/environment",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2025-05-21T11:55:47+00:00",
+            "published-time": "2025-05-21T11:56:27+00:00"
         },
         {
             "name": "sebastian/exporter",
@@ -7548,20 +7526,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "6.3-dev"
-                },
-                "_mirror_tag": "6.3.2",
-                "_mirror_repo": "sebastianbergmann/exporter"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
-            "autoload-dev": {
-                "classmap": [
-                    "tests/_fixture"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7595,8 +7567,29 @@
             ],
             "support": {
                 "issues": "https://github.com/sebastianbergmann/exporter/issues",
-                "security": "https://github.com/sebastianbergmann/exporter/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/exporter/security/policy",
+                "source": "https://github.com/sebastianbergmann/exporter/tree/6.3.2"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                },
+                {
+                    "url": "https://liberapay.com/sebastianbergmann",
+                    "type": "liberapay"
+                },
+                {
+                    "url": "https://thanks.dev/u/gh/sebastianbergmann",
+                    "type": "thanks_dev"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/sebastian/exporter",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2025-09-24T06:12:51+00:00",
+            "published-time": "2025-09-24T06:14:38+00:00"
         },
         {
             "name": "sebastian/global-state",
@@ -7625,23 +7618,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "7.0-dev"
-                },
-                "_mirror_tag": "7.0.2",
-                "_mirror_repo": "sebastianbergmann/global-state"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
-            "autoload-dev": {
-                "classmap": [
-                    "tests/_fixture/"
-                ],
-                "files": [
-                    "tests/_fixture/SnapshotFunctions.php"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7658,8 +7642,17 @@
             ],
             "support": {
                 "issues": "https://github.com/sebastianbergmann/global-state/issues",
-                "security": "https://github.com/sebastianbergmann/global-state/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/global-state/security/policy",
+                "source": "https://github.com/sebastianbergmann/global-state/tree/7.0.2"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-07-03T04:57:36+00:00",
+            "published-time": "2024-07-03T04:57:52+00:00"
         },
         {
             "name": "sebastian/lines-of-code",
@@ -7686,15 +7679,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "3.0-dev"
-                },
-                "_mirror_tag": "3.0.1",
-                "_mirror_repo": "sebastianbergmann/lines-of-code"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7709,8 +7701,17 @@
             "homepage": "https://github.com/sebastianbergmann/lines-of-code",
             "support": {
                 "issues": "https://github.com/sebastianbergmann/lines-of-code/issues",
-                "security": "https://github.com/sebastianbergmann/lines-of-code/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/lines-of-code/security/policy",
+                "source": "https://github.com/sebastianbergmann/lines-of-code/tree/3.0.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-07-03T04:58:38+00:00",
+            "published-time": "2024-07-03T04:58:50+00:00"
         },
         {
             "name": "sebastian/object-enumerator",
@@ -7738,20 +7739,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "6.0-dev"
-                },
-                "_mirror_tag": "6.0.1",
-                "_mirror_repo": "sebastianbergmann/object-enumerator"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
-            "autoload-dev": {
-                "classmap": [
-                    "tests/_fixture/"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7765,8 +7760,17 @@
             "homepage": "https://github.com/sebastianbergmann/object-enumerator/",
             "support": {
                 "issues": "https://github.com/sebastianbergmann/object-enumerator/issues",
-                "security": "https://github.com/sebastianbergmann/object-enumerator/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/object-enumerator/security/policy",
+                "source": "https://github.com/sebastianbergmann/object-enumerator/tree/6.0.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-07-03T05:00:13+00:00",
+            "published-time": "2024-07-03T05:00:34+00:00"
         },
         {
             "name": "sebastian/object-reflector",
@@ -7792,20 +7796,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "4.0-dev"
-                },
-                "_mirror_tag": "4.0.1",
-                "_mirror_repo": "sebastianbergmann/object-reflector"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
-            "autoload-dev": {
-                "classmap": [
-                    "tests/_fixture/"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7819,8 +7817,17 @@
             "homepage": "https://github.com/sebastianbergmann/object-reflector/",
             "support": {
                 "issues": "https://github.com/sebastianbergmann/object-reflector/issues",
-                "security": "https://github.com/sebastianbergmann/object-reflector/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/object-reflector/security/policy",
+                "source": "https://github.com/sebastianbergmann/object-reflector/tree/4.0.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-07-03T05:01:32+00:00",
+            "published-time": "2024-07-03T05:01:45+00:00"
         },
         {
             "name": "sebastian/recursion-context",
@@ -7846,15 +7853,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "6.0-dev"
-                },
-                "_mirror_tag": "6.0.3",
-                "_mirror_repo": "sebastianbergmann/recursion-context"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7876,8 +7882,29 @@
             "homepage": "https://github.com/sebastianbergmann/recursion-context",
             "support": {
                 "issues": "https://github.com/sebastianbergmann/recursion-context/issues",
-                "security": "https://github.com/sebastianbergmann/recursion-context/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/recursion-context/security/policy",
+                "source": "https://github.com/sebastianbergmann/recursion-context/tree/6.0.3"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                },
+                {
+                    "url": "https://liberapay.com/sebastianbergmann",
+                    "type": "liberapay"
+                },
+                {
+                    "url": "https://thanks.dev/u/gh/sebastianbergmann",
+                    "type": "thanks_dev"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/sebastian/recursion-context",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2025-08-13T04:42:22+00:00",
+            "published-time": "2025-08-13T04:42:55+00:00"
         },
         {
             "name": "sebastian/type",
@@ -7903,24 +7930,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "5.1-dev"
-                },
-                "_mirror_tag": "5.1.3",
-                "_mirror_repo": "sebastianbergmann/type"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
-            "autoload-dev": {
-                "classmap": [
-                    "tests/_fixture"
-                ],
-                "files": [
-                    "tests/_fixture/callback_function.php",
-                    "tests/_fixture/functions_that_declare_return_types.php"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7935,8 +7952,29 @@
             "homepage": "https://github.com/sebastianbergmann/type",
             "support": {
                 "issues": "https://github.com/sebastianbergmann/type/issues",
-                "security": "https://github.com/sebastianbergmann/type/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/type/security/policy",
+                "source": "https://github.com/sebastianbergmann/type/tree/5.1.3"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                },
+                {
+                    "url": "https://liberapay.com/sebastianbergmann",
+                    "type": "liberapay"
+                },
+                {
+                    "url": "https://thanks.dev/u/gh/sebastianbergmann",
+                    "type": "thanks_dev"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/sebastian/type",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2025-08-09T06:55:48+00:00",
+            "published-time": "2025-08-09T07:00:14+00:00"
         },
         {
             "name": "sebastian/version",
@@ -7959,15 +7997,14 @@
             "extra": {
                 "branch-alias": {
                     "dev-main": "5.0-dev"
-                },
-                "_mirror_tag": "5.0.2",
-                "_mirror_repo": "sebastianbergmann/version"
+                }
             },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -7982,21 +8019,30 @@
             "homepage": "https://github.com/sebastianbergmann/version",
             "support": {
                 "issues": "https://github.com/sebastianbergmann/version/issues",
-                "security": "https://github.com/sebastianbergmann/version/security/policy"
-            }
+                "security": "https://github.com/sebastianbergmann/version/security/policy",
+                "source": "https://github.com/sebastianbergmann/version/tree/5.0.2"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-10-09T05:16:32+00:00",
+            "published-time": "2024-10-09T05:17:00+00:00"
         },
         {
             "name": "staabm/side-effects-detector",
-            "version": "1.0.5",
+            "version": "1.0.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/staabm/side-effects-detector.git",
-                "reference": "d8334211a140ce329c13726d4a715adbddd0a163"
+                "reference": "8436dff88fffa0ad10c9cb00adc79d2ce258032f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/staabm/side-effects-detector/zipball/d8334211a140ce329c13726d4a715adbddd0a163",
-                "reference": "d8334211a140ce329c13726d4a715adbddd0a163",
+                "url": "https://api.github.com/repos/staabm/side-effects-detector/zipball/8436dff88fffa0ad10c9cb00adc79d2ce258032f",
+                "reference": "8436dff88fffa0ad10c9cb00adc79d2ce258032f",
                 "shasum": ""
             },
             "require": {
@@ -8005,46 +8051,37 @@
             },
             "require-dev": {
                 "phpstan/extension-installer": "^1.4.3",
-                "phpstan/phpstan": "^1.12.6",
+                "phpstan/phpstan": "^2",
                 "phpunit/phpunit": "^9.6.21",
-                "symfony/var-dumper": "^5.4.43",
-                "tomasvotruba/type-coverage": "1.0.0",
-                "tomasvotruba/unused-public": "1.0.0"
+                "symfony/var-dumper": "^5.4.43|| ^6.0 || ^7.0 || ^8.0",
+                "tomasvotruba/unused-public": "^2"
             },
             "type": "library",
-            "extra": {
-                "_mirror_tag": "1.0.5",
-                "_mirror_repo": "staabm/side-effects-detector"
-            },
             "autoload": {
                 "classmap": [
                     "lib/"
                 ]
             },
-            "autoload-dev": {
-                "classmap": [
-                    "tests/"
-                ]
-            },
-            "scripts": {
-                "qa": [
-                    "@test",
-                    "@phpstan"
-                ],
-                "phpstan": [
-                    "phpstan analyze"
-                ],
-                "test": [
-                    "phpunit"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
             "description": "A static analysis tool to detect side effects in PHP code",
             "keywords": [
                 "static analysis"
-            ]
+            ],
+            "support": {
+                "issues": "https://github.com/staabm/side-effects-detector/issues",
+                "source": "https://github.com/staabm/side-effects-detector/tree/1.0.6"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/staabm",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-12-21T06:49:43+00:00",
+            "published-time": "2026-12-21T06:50:45+00:00"
         },
         {
             "name": "theseer/tokenizer",
@@ -8067,15 +8104,12 @@
                 "php": "^7.2 || ^8.0"
             },
             "type": "library",
-            "extra": {
-                "_mirror_tag": "1.3.1",
-                "_mirror_repo": "theseer/tokenizer"
-            },
             "autoload": {
                 "classmap": [
                     "src/"
                 ]
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "BSD-3-Clause"
             ],
@@ -8088,8 +8122,17 @@
             ],
             "description": "A small library for converting tokenized PHP source code into XML and potentially other formats",
             "support": {
-                "issues": "https://github.com/theseer/tokenizer/issues"
-            }
+                "issues": "https://github.com/theseer/tokenizer/issues",
+                "source": "https://github.com/theseer/tokenizer/tree/1.3.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/theseer",
+                    "type": "github"
+                }
+            ],
+            "time": "2025-11-17T20:03:58+00:00",
+            "published-time": "2025-11-17T20:04:52+00:00"
         }
     ],
     "aliases": [],
